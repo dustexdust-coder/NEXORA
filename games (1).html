@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>NEXORA GAMES</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Press+Start+2P&display=swap">
+<style>
+/* ЧАСТЬ 1. СТИЛИ (CSS)
+   Макет: одна колонка. Тёмные блоки-«панели» лежат поверх анимированного фона-фонтана.
+   Между панелями оставлены пустые промежутки (.gap): через них виден фонтан. */
+
+/* Цвета и шрифты в одном месте. Поменяли здесь значение — поменялось на всём сайте. */
+:root {
+  --bg: #08040F;
+  --panel: rgba(12, 7, 26, 0.86);
+  --edge: #05030C;
+  --ink: #F1ECFF;
+  --muted: #B2A7D6;
+  --cyan: #5BD6FF;
+  --violet: #A67BFF;
+  --stone: #5B5574;
+  --stone-hi: #8A83A6;
+  --stone-lo: #302B47;
+  --code-bg: #05030C;
+  --code-fg: #DCD2F7;
+  --pixel: "Press Start 2P", "Courier New", monospace;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-block: 0 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; overflow-x: clip; }
+a { color: var(--cyan); }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+/* Холст с фонтаном: на весь экран, позади всего содержимого */
+#fountain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* Пустой промежуток, через который виден фонтан */
+.gap { height: clamp(56px, 14vh, 160px); }
+.gap.end { height: 80vh; }
+
+/* Панель в стиле Minecraft: квадратные углы, толстая рамка, «объём» из двух внутренних теней */
+.panel {
+  background: var(--panel);
+  border: 4px solid var(--edge);
+  box-shadow: inset 4px 4px 0 rgba(255, 255, 255, 0.07), inset -4px -4px 0 rgba(0, 0, 0, 0.4);
+  padding: 20px;
+}
+h1, h2 { font-family: var(--pixel); font-weight: 400; margin: 0; letter-spacing: 0.02em; }
+h1 { font-size: clamp(18px, 6.2vw, 32px); line-height: 1.3; margin: 14px 0 12px; }
+h2 { font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
+.lead { margin: 0; color: var(--muted); }
+.tag { display: inline-block; font-family: var(--pixel); font-size: 10px; color: var(--cyan); border: 3px solid var(--cyan); padding: 6px 8px; }
+
+/* Шапка */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px; flex-wrap: wrap; }
+.wordmark { font-family: var(--pixel); font-size: 12px; color: var(--ink); text-decoration: none; }
+
+/* Кнопка «как камень» из Minecraft: светлая грань сверху-слева, тёмная снизу-справа.
+   При нажатии грани меняются местами, и кнопка словно утапливается. */
+.btn {
+  display: inline-block; font-family: var(--pixel); font-size: 11px; line-height: 1.4; color: #fff;
+  text-shadow: 2px 2px 0 #1D1A2E; background: var(--stone); border: 3px solid var(--edge);
+  box-shadow: inset 3px 3px 0 var(--stone-hi), inset -3px -3px 0 var(--stone-lo);
+  padding: 13px 16px; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: #6A6388; }
+.btn:active { box-shadow: inset 3px 3px 0 var(--stone-lo), inset -3px -3px 0 var(--stone-hi); transform: translateY(2px); }
+.btn.small { padding: 10px 12px; font-size: 10px; }
+
+/* Дракон. Сначала спрятан за левым краем, класс .in (его ставит скрипт при прокрутке) выпускает его в кадр */
+.dragon-zone { display: flex; justify-content: flex-end; overflow: hidden; padding-block: 12px; }
+.dragon {
+  width: min(340px, 80vw); height: auto; image-rendering: pixelated;
+  filter: drop-shadow(0 0 14px rgba(91, 214, 255, 0.5));
+  opacity: 0; transform: translateX(-120vw);
+  transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s;
+}
+.dragon.in { opacity: 1; transform: none; animation: bob 3.2s ease-in-out 1.5s infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* Выезд блоков из-за края. Блок стоит спрятанный сбоку; когда он попадает на экран, скрипт ставит класс .in,
+   и блок плавно выезжает. Ушёл с экрана — класс снимается, и блок уезжает обратно. */
+.slide { opacity: 0; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.7s; }
+.slide.from-left { transform: translateX(-70vw); }
+.slide.from-right { transform: translateX(70vw); }
+.slide.in { opacity: 1; transform: none; }
+
+/* Блок NEXORA SMP: подпись и значение. У обеих строк одинаковая структура, поэтому всё ровно по левому краю */
+.info { display: flex; flex-direction: column; gap: 18px; }
+.info-label { display: block; font-family: var(--pixel); font-size: 10px; color: var(--muted); margin-bottom: 8px; }
+.info-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+/* white-space: nowrap держит адрес в одну строку и не даёт ему ломаться на две */
+.info-value { font-family: var(--pixel); font-size: clamp(11px, 3.8vw, 15px); white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.note { margin: 12px 0 0; min-height: 1.4em; color: var(--muted); font-size: 14px; }
+
+/* Ряд кнопок под адресом сервера. Кнопки переносятся на новую строку, если не помещаются */
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+/* Кнопка без ссылки: серая, на неё нельзя нажать */
+.btn.disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.disabled:hover { background: var(--stone); }
+.btn.disabled:active { box-shadow: inset 3px 3px 0 var(--stone-hi), inset -3px -3px 0 var(--stone-lo); transform: none; }
+/* Списки внутри ответов: «Как зайти», «Режимы», «Правила» */
+.faq-body ol, .faq-body ul.plain { margin: 0; padding-left: 22px; }
+.faq-body li { margin: 0 0 8px; }
+.faq-body li:last-child { margin: 0; }
+.faq-body strong { color: var(--ink); }
+
+/* Интересный факт */
+.fact-title { display: flex; align-items: center; gap: 10px; color: var(--violet); }
+.fact p { margin: 0; }
+
+/* Вопросы: каждый ответ раскрывается плавно. Трюк с grid-template-rows: от 0fr до 1fr */
+.section-title { display: inline-block; background: var(--panel); border: 4px solid var(--edge); padding: 10px 14px; margin-bottom: 14px; }
+.faq { display: flex; flex-direction: column; gap: 12px; }
+.faq-item { background: var(--panel); border: 4px solid var(--edge); box-shadow: inset 4px 4px 0 rgba(255, 255, 255, 0.07), inset -4px -4px 0 rgba(0, 0, 0, 0.4); }
+.faq-item.open { border-color: var(--cyan); }
+.faq-q { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 16px 18px; cursor: pointer; font-family: var(--pixel); font-size: 11px; line-height: 1.6; }
+.faq-q:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.faq-icon { flex: none; width: 20px; height: 20px; position: relative; }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; background: var(--cyan); left: 0; top: 8px; width: 20px; height: 4px; transition: transform 0.3s; }
+.faq-icon::after { transform: rotate(90deg); }
+.faq-item.open .faq-icon::after { transform: rotate(0deg); }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility 0.35s; }
+.faq-item.open .faq-a > div { visibility: visible; }
+.faq-body { padding: 0 18px 18px; color: var(--muted); }
+.faq-body p { margin: 0 0 10px; }
+.faq-body p:last-child { margin: 0; }
+.prices { list-style: none; margin: 0; padding: 0; }
+.prices li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 3px solid var(--edge); color: var(--ink); }
+.prices li:first-child { border-top: 0; }
+.prices b { font-family: var(--pixel); font-weight: 400; font-size: 11px; white-space: nowrap; align-self: center; }
+
+/* Страница с кодом */
+.code-box { background: var(--code-bg); color: var(--code-fg); border: 4px solid var(--edge); padding: 16px; overflow: auto; max-height: 70vh; margin: 16px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre; tab-size: 2; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+
+/* Анимации работают всегда, даже если на телефоне включено «уменьшить движение» */
+</style>
+
+<!-- ЧАСТЬ 2. ФОН. Холст (canvas) — это «лист для рисования». Скрипт ниже рисует на нём фонтан. -->
+<canvas id="fountain" aria-hidden="true"></canvas>
+
+<!-- ЧАСТЬ 3. СТРУКТУРА СТРАНИЦЫ (HTML): всё, что видит человек -->
+<div class="wrap">
+
+  <!-- Главная -->
+  <div id="view-main">
+    <header class="top">
+      <a class="wordmark" href="#home">NEXORA GAMES</a>
+      <a class="btn small" href="#code">Код сайта</a>
+    </header>
+
+    <section class="panel">
+      <span class="tag">sample order</span>
+      <h1>NEXORA GAMES</h1>
+      <p class="lead">Пример оформления в стиле Minecraft для тех, кто хочет заказать игровой дизайн.</p>
+    </section>
+
+    <div class="gap"></div>
+
+    <!-- Здесь при прокрутке вылетает дракон. Сам рисунок собирает скрипт из таблицы букв. -->
+    <div class="dragon-zone">
+      <canvas id="dragon" class="dragon" width="34" height="19" role="img" aria-label="Пиксельный дракон"></canvas>
+    </div>
+
+    <div class="gap"></div>
+
+    <div class="reveal"><section class="panel slide from-left">
+      <h2>NEXORA SMP</h2>
+      <div class="info">
+        <div>
+          <span class="info-label">IP:</span>
+          <div class="info-line">
+            <span class="info-value" id="ip">nexorasmp.mc</span>
+            <button class="btn small" type="button" id="copy-ip">Копировать</button>
+          </div>
+        </div>
+        <div>
+          <span class="info-label">Мы в соц сетях:</span>
+          <div class="info-line">
+            <a class="info-value" href="https://tg.nexorasmp.me" target="_blank" rel="noopener">tg.nexorasmp.me</a>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" type="button" id="play">Играть</button>
+        <a class="btn" href="https://tg.nexorasmp.me" target="_blank" rel="noopener">Telegram</a>
+        <!-- Ссылки на Discord пока нет. Когда она появится, замените этот span на:
+             <a class="btn" href="https://discord.gg/ВАША-ССЫЛКА" target="_blank" rel="noopener">Discord</a> -->
+        <span class="btn disabled" aria-disabled="true">Discord · скоро</span>
+        <button class="btn" type="button" data-open="rules-item">Правила</button>
+        <button class="btn" type="button" data-open="modes-item">Режимы</button>
+      </div>
+      <p class="note" id="copy-status" aria-live="polite"></p>
+    </section></div>
+
+    <div class="gap"></div>
+
+    <div class="reveal"><section class="panel fact slide from-right">
+      <h2 class="fact-title">
+        <svg width="24" height="24" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges">
+          <rect x="3" y="0" width="2" height="1" fill="#5BD6FF"/><rect x="2" y="1" width="4" height="1" fill="#5BD6FF"/>
+          <rect x="1" y="2" width="6" height="2" fill="#A67BFF"/><rect x="2" y="4" width="4" height="1" fill="#A67BFF"/>
+          <rect x="3" y="5" width="2" height="1" fill="#A67BFF"/><rect x="3" y="2" width="1" height="1" fill="#F1ECFF"/>
+        </svg>
+        ИнТеРеСнЫй ФАКТ
+      </h2>
+      <p>У нас есть свой хостинг для Minecraft-серверов и для выкладывания сайтов.</p>
+    </section></div>
+
+    <div class="gap"></div>
+
+    <!-- О сервере: «Как зайти», «Режимы» и «Правила». Кнопки в блоке NEXORA SMP открывают эти пункты.
+         Тексты режимов и правил здесь примерные, замените их на свои. -->
+    <div class="reveal"><section class="slide from-left">
+      <h2 class="section-title">О сервере</h2>
+      <div class="faq" id="about">
+
+        <div class="faq-item" id="join-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a4" id="q4">
+            Как зайти на сервер?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a4" role="region" aria-labelledby="q4">
+            <div><div class="faq-body">
+              <ol>
+                <li>Откройте Minecraft и выберите «Сетевая игра».</li>
+                <li>Нажмите «Добавить сервер».</li>
+                <li>В поле адреса вставьте <strong>nexorasmp.mc</strong>. Кнопка «Играть» уже скопировала его.</li>
+                <li>Нажмите «Готово» и зайдите на сервер.</li>
+              </ol>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="faq-item" id="modes-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a5" id="q5">
+            Режимы
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a5" role="region" aria-labelledby="q5">
+            <div><div class="faq-body">
+              <ul class="plain">
+                <li><strong>Выживание (SMP).</strong> Общий мир, свои дома, приваты и торговля между игроками.</li>
+                <li><strong>PvP-арена.</strong> Дуэли и бои с готовыми наборами предметов.</li>
+                <li><strong>Лобби.</strong> Стартовая площадка, откуда игроки выбирают режим.</li>
+              </ul>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="faq-item" id="rules-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a6" id="q6">
+            Правила
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a6" role="region" aria-labelledby="q6">
+            <div><div class="faq-body">
+              <ol>
+                <li>Не ломайте и не воруйте чужие постройки.</li>
+                <li>Не используйте читы и запрещённые моды.</li>
+                <li>Уважайте игроков: без оскорблений и спама.</li>
+                <li>Не рекламируйте другие серверы.</li>
+                <li>Решение администрации окончательное.</li>
+              </ol>
+            </div></div>
+          </div>
+        </div>
+
+      </div>
+    </section></div>
+
+    <div class="gap"></div>
+
+    <div class="reveal"><section class="slide from-right">
+      <h2 class="section-title">Вопросы</h2>
+      <div class="faq" id="faq">
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a1" id="q1">
+            Чем занимаемся?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a1" role="region" aria-labelledby="q1">
+            <div><div class="faq-body">
+              <p>Мы создаём сайты на заказ: сайты на тему игр, реклама заведений, вики и кастомная тема по договорённости.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a2" id="q2">
+            Какая цена?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a2" role="region" aria-labelledby="q2">
+            <div><div class="faq-body">
+              <ul class="prices">
+                <li><span>Сайт на тему игр</span><b>200 ₽</b></li>
+                <li><span>Реклама заведений</span><b>250 ₽</b></li>
+                <li><span>Вики</span><b>200 ₽</b></li>
+                <li><span>Кастомная тема</span><b>по договорённости</b></li>
+              </ul>
+              <p style="margin-top:12px">Цена указана за одну страницу. Количество правок и сложные анимации обсуждаем до начала работы.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a3" id="q3">
+            Это не обман или вирус?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a3" role="region" aria-labelledby="q3">
+            <div><div class="faq-body">
+              <p>Код сайта открыт. Вы можете сами убедиться, что на нём нет ничего опасного.</p>
+              <p><a href="#code">Посмотреть код сайта</a></p>
+            </div></div>
+          </div>
+        </div>
+
+      </div>
+    </section></div>
+
+    <!-- Большой пустой промежуток внизу: здесь виден весь фонтан -->
+    <div class="gap end"></div>
+
+    <section class="panel"><p class="lead" style="font-size:14px">NEXORA GAMES · sample order · код сайта открыт</p></section>
+  </div>
+
+  <!-- Страница с кодом (только чтение) -->
+  <div id="view-code" hidden>
+    <header class="top">
+      <a class="wordmark" href="#home">NEXORA GAMES</a>
+      <a class="btn small" href="#home">← На главную</a>
+    </header>
+    <section class="panel">
+      <h2>Код сайта</h2>
+      <p class="lead">Весь код главной страницы. Блок с самим кодом в этом списке пропущен, чтобы не получилась бесконечная вставка.</p>
+      <div class="actions">
+        <button class="btn small" type="button" id="copy-src">Скопировать код</button>
+        <span class="note" id="copy-src-status" style="margin:0" aria-live="polite"></span>
+      </div>
+    </section>
+    <pre class="code-box" id="src" tabindex="0">&lt;title&gt;NEXORA GAMES&lt;/title&gt;
+&lt;meta name="claude:viewport-fit-sides" content="cover"&gt;
+&lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Press+Start+2P&amp;display=swap"&gt;
+&lt;style&gt;
+/* ЧАСТЬ 1. СТИЛИ (CSS)
+   Макет: одна колонка. Тёмные блоки-«панели» лежат поверх анимированного фона-фонтана.
+   Между панелями оставлены пустые промежутки (.gap): через них виден фонтан. */
+
+/* Цвета и шрифты в одном месте. Поменяли здесь значение — поменялось на всём сайте. */
+:root {
+  --bg: #08040F;
+  --panel: rgba(12, 7, 26, 0.86);
+  --edge: #05030C;
+  --ink: #F1ECFF;
+  --muted: #B2A7D6;
+  --cyan: #5BD6FF;
+  --violet: #A67BFF;
+  --stone: #5B5574;
+  --stone-hi: #8A83A6;
+  --stone-lo: #302B47;
+  --code-bg: #05030C;
+  --code-fg: #DCD2F7;
+  --pixel: "Press Start 2P", "Courier New", monospace;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-block: 0 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; overflow-x: clip; }
+a { color: var(--cyan); }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
+/* Холст с фонтаном: на весь экран, позади всего содержимого */
+#fountain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+/* Пустой промежуток, через который виден фонтан */
+.gap { height: clamp(56px, 14vh, 160px); }
+.gap.end { height: 80vh; }
+
+/* Панель в стиле Minecraft: квадратные углы, толстая рамка, «объём» из двух внутренних теней */
+.panel {
+  background: var(--panel);
+  border: 4px solid var(--edge);
+  box-shadow: inset 4px 4px 0 rgba(255, 255, 255, 0.07), inset -4px -4px 0 rgba(0, 0, 0, 0.4);
+  padding: 20px;
+}
+h1, h2 { font-family: var(--pixel); font-weight: 400; margin: 0; letter-spacing: 0.02em; }
+h1 { font-size: clamp(18px, 6.2vw, 32px); line-height: 1.3; margin: 14px 0 12px; }
+h2 { font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
+.lead { margin: 0; color: var(--muted); }
+.tag { display: inline-block; font-family: var(--pixel); font-size: 10px; color: var(--cyan); border: 3px solid var(--cyan); padding: 6px 8px; }
+
+/* Шапка */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px; flex-wrap: wrap; }
+.wordmark { font-family: var(--pixel); font-size: 12px; color: var(--ink); text-decoration: none; }
+
+/* Кнопка «как камень» из Minecraft: светлая грань сверху-слева, тёмная снизу-справа.
+   При нажатии грани меняются местами, и кнопка словно утапливается. */
+.btn {
+  display: inline-block; font-family: var(--pixel); font-size: 11px; line-height: 1.4; color: #fff;
+  text-shadow: 2px 2px 0 #1D1A2E; background: var(--stone); border: 3px solid var(--edge);
+  box-shadow: inset 3px 3px 0 var(--stone-hi), inset -3px -3px 0 var(--stone-lo);
+  padding: 13px 16px; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: #6A6388; }
+.btn:active { box-shadow: inset 3px 3px 0 var(--stone-lo), inset -3px -3px 0 var(--stone-hi); transform: translateY(2px); }
+.btn.small { padding: 10px 12px; font-size: 10px; }
+
+/* Дракон. Сначала спрятан за левым краем, класс .in (его ставит скрипт при прокрутке) выпускает его в кадр */
+.dragon-zone { display: flex; justify-content: flex-end; overflow: hidden; padding-block: 12px; }
+.dragon {
+  width: min(340px, 80vw); height: auto; image-rendering: pixelated;
+  filter: drop-shadow(0 0 14px rgba(91, 214, 255, 0.5));
+  opacity: 0; transform: translateX(-120vw);
+  transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s;
+}
+.dragon.in { opacity: 1; transform: none; animation: bob 3.2s ease-in-out 1.5s infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+/* Выезд блоков из-за края. Блок стоит спрятанный сбоку; когда он попадает на экран, скрипт ставит класс .in,
+   и блок плавно выезжает. Ушёл с экрана — класс снимается, и блок уезжает обратно. */
+.slide { opacity: 0; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.7s; }
+.slide.from-left { transform: translateX(-70vw); }
+.slide.from-right { transform: translateX(70vw); }
+.slide.in { opacity: 1; transform: none; }
+
+/* Блок NEXORA SMP: подпись и значение. У обеих строк одинаковая структура, поэтому всё ровно по левому краю */
+.info { display: flex; flex-direction: column; gap: 18px; }
+.info-label { display: block; font-family: var(--pixel); font-size: 10px; color: var(--muted); margin-bottom: 8px; }
+.info-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+/* white-space: nowrap держит адрес в одну строку и не даёт ему ломаться на две */
+.info-value { font-family: var(--pixel); font-size: clamp(11px, 3.8vw, 15px); white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+.note { margin: 12px 0 0; min-height: 1.4em; color: var(--muted); font-size: 14px; }
+
+/* Ряд кнопок под адресом сервера. Кнопки переносятся на новую строку, если не помещаются */
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+/* Кнопка без ссылки: серая, на неё нельзя нажать */
+.btn.disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.disabled:hover { background: var(--stone); }
+.btn.disabled:active { box-shadow: inset 3px 3px 0 var(--stone-hi), inset -3px -3px 0 var(--stone-lo); transform: none; }
+/* Списки внутри ответов: «Как зайти», «Режимы», «Правила» */
+.faq-body ol, .faq-body ul.plain { margin: 0; padding-left: 22px; }
+.faq-body li { margin: 0 0 8px; }
+.faq-body li:last-child { margin: 0; }
+.faq-body strong { color: var(--ink); }
+
+/* Интересный факт */
+.fact-title { display: flex; align-items: center; gap: 10px; color: var(--violet); }
+.fact p { margin: 0; }
+
+/* Вопросы: каждый ответ раскрывается плавно. Трюк с grid-template-rows: от 0fr до 1fr */
+.section-title { display: inline-block; background: var(--panel); border: 4px solid var(--edge); padding: 10px 14px; margin-bottom: 14px; }
+.faq { display: flex; flex-direction: column; gap: 12px; }
+.faq-item { background: var(--panel); border: 4px solid var(--edge); box-shadow: inset 4px 4px 0 rgba(255, 255, 255, 0.07), inset -4px -4px 0 rgba(0, 0, 0, 0.4); }
+.faq-item.open { border-color: var(--cyan); }
+.faq-q { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 16px 18px; cursor: pointer; font-family: var(--pixel); font-size: 11px; line-height: 1.6; }
+.faq-q:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.faq-icon { flex: none; width: 20px; height: 20px; position: relative; }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; background: var(--cyan); left: 0; top: 8px; width: 20px; height: 4px; transition: transform 0.3s; }
+.faq-icon::after { transform: rotate(90deg); }
+.faq-item.open .faq-icon::after { transform: rotate(0deg); }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a &gt; div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility 0.35s; }
+.faq-item.open .faq-a &gt; div { visibility: visible; }
+.faq-body { padding: 0 18px 18px; color: var(--muted); }
+.faq-body p { margin: 0 0 10px; }
+.faq-body p:last-child { margin: 0; }
+.prices { list-style: none; margin: 0; padding: 0; }
+.prices li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 3px solid var(--edge); color: var(--ink); }
+.prices li:first-child { border-top: 0; }
+.prices b { font-family: var(--pixel); font-weight: 400; font-size: 11px; white-space: nowrap; align-self: center; }
+
+/* Страница с кодом */
+.code-box { background: var(--code-bg); color: var(--code-fg); border: 4px solid var(--edge); padding: 16px; overflow: auto; max-height: 70vh; margin: 16px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre; tab-size: 2; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+
+/* Анимации работают всегда, даже если на телефоне включено «уменьшить движение» */
+&lt;/style&gt;
+
+&lt;!-- ЧАСТЬ 2. ФОН. Холст (canvas) — это «лист для рисования». Скрипт ниже рисует на нём фонтан. --&gt;
+&lt;canvas id="fountain" aria-hidden="true"&gt;&lt;/canvas&gt;
+
+&lt;!-- ЧАСТЬ 3. СТРУКТУРА СТРАНИЦЫ (HTML): всё, что видит человек --&gt;
+&lt;div class="wrap"&gt;
+
+  &lt;!-- Главная --&gt;
+  &lt;div id="view-main"&gt;
+    &lt;header class="top"&gt;
+      &lt;a class="wordmark" href="#home"&gt;NEXORA GAMES&lt;/a&gt;
+      &lt;a class="btn small" href="#code"&gt;Код сайта&lt;/a&gt;
+    &lt;/header&gt;
+
+    &lt;section class="panel"&gt;
+      &lt;span class="tag"&gt;sample order&lt;/span&gt;
+      &lt;h1&gt;NEXORA GAMES&lt;/h1&gt;
+      &lt;p class="lead"&gt;Пример оформления в стиле Minecraft для тех, кто хочет заказать игровой дизайн.&lt;/p&gt;
+    &lt;/section&gt;
+
+    &lt;div class="gap"&gt;&lt;/div&gt;
+
+    &lt;!-- Здесь при прокрутке вылетает дракон. Сам рисунок собирает скрипт из таблицы букв. --&gt;
+    &lt;div class="dragon-zone"&gt;
+      &lt;canvas id="dragon" class="dragon" width="34" height="19" role="img" aria-label="Пиксельный дракон"&gt;&lt;/canvas&gt;
+    &lt;/div&gt;
+
+    &lt;div class="gap"&gt;&lt;/div&gt;
+
+    &lt;div class="reveal"&gt;&lt;section class="panel slide from-left"&gt;
+      &lt;h2&gt;NEXORA SMP&lt;/h2&gt;
+      &lt;div class="info"&gt;
+        &lt;div&gt;
+          &lt;span class="info-label"&gt;IP:&lt;/span&gt;
+          &lt;div class="info-line"&gt;
+            &lt;span class="info-value" id="ip"&gt;nexorasmp.mc&lt;/span&gt;
+            &lt;button class="btn small" type="button" id="copy-ip"&gt;Копировать&lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div&gt;
+          &lt;span class="info-label"&gt;Мы в соц сетях:&lt;/span&gt;
+          &lt;div class="info-line"&gt;
+            &lt;a class="info-value" href="https://tg.nexorasmp.me" target="_blank" rel="noopener"&gt;tg.nexorasmp.me&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="btn-row"&gt;
+        &lt;button class="btn" type="button" id="play"&gt;Играть&lt;/button&gt;
+        &lt;a class="btn" href="https://tg.nexorasmp.me" target="_blank" rel="noopener"&gt;Telegram&lt;/a&gt;
+        &lt;!-- Ссылки на Discord пока нет. Когда она появится, замените этот span на:
+             &lt;a class="btn" href="https://discord.gg/ВАША-ССЫЛКА" target="_blank" rel="noopener"&gt;Discord&lt;/a&gt; --&gt;
+        &lt;span class="btn disabled" aria-disabled="true"&gt;Discord · скоро&lt;/span&gt;
+        &lt;button class="btn" type="button" data-open="rules-item"&gt;Правила&lt;/button&gt;
+        &lt;button class="btn" type="button" data-open="modes-item"&gt;Режимы&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;p class="note" id="copy-status" aria-live="polite"&gt;&lt;/p&gt;
+    &lt;/section&gt;&lt;/div&gt;
+
+    &lt;div class="gap"&gt;&lt;/div&gt;
+
+    &lt;div class="reveal"&gt;&lt;section class="panel fact slide from-right"&gt;
+      &lt;h2 class="fact-title"&gt;
+        &lt;svg width="24" height="24" viewBox="0 0 8 8" aria-hidden="true" shape-rendering="crispEdges"&gt;
+          &lt;rect x="3" y="0" width="2" height="1" fill="#5BD6FF"/&gt;&lt;rect x="2" y="1" width="4" height="1" fill="#5BD6FF"/&gt;
+          &lt;rect x="1" y="2" width="6" height="2" fill="#A67BFF"/&gt;&lt;rect x="2" y="4" width="4" height="1" fill="#A67BFF"/&gt;
+          &lt;rect x="3" y="5" width="2" height="1" fill="#A67BFF"/&gt;&lt;rect x="3" y="2" width="1" height="1" fill="#F1ECFF"/&gt;
+        &lt;/svg&gt;
+        ИнТеРеСнЫй ФАКТ
+      &lt;/h2&gt;
+      &lt;p&gt;У нас есть свой хостинг для Minecraft-серверов и для выкладывания сайтов.&lt;/p&gt;
+    &lt;/section&gt;&lt;/div&gt;
+
+    &lt;div class="gap"&gt;&lt;/div&gt;
+
+    &lt;!-- О сервере: «Как зайти», «Режимы» и «Правила». Кнопки в блоке NEXORA SMP открывают эти пункты.
+         Тексты режимов и правил здесь примерные, замените их на свои. --&gt;
+    &lt;div class="reveal"&gt;&lt;section class="slide from-left"&gt;
+      &lt;h2 class="section-title"&gt;О сервере&lt;/h2&gt;
+      &lt;div class="faq" id="about"&gt;
+
+        &lt;div class="faq-item" id="join-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a4" id="q4"&gt;
+            Как зайти на сервер?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a4" role="region" aria-labelledby="q4"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;ol&gt;
+                &lt;li&gt;Откройте Minecraft и выберите «Сетевая игра».&lt;/li&gt;
+                &lt;li&gt;Нажмите «Добавить сервер».&lt;/li&gt;
+                &lt;li&gt;В поле адреса вставьте &lt;strong&gt;nexorasmp.mc&lt;/strong&gt;. Кнопка «Играть» уже скопировала его.&lt;/li&gt;
+                &lt;li&gt;Нажмите «Готово» и зайдите на сервер.&lt;/li&gt;
+              &lt;/ol&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="faq-item" id="modes-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a5" id="q5"&gt;
+            Режимы
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a5" role="region" aria-labelledby="q5"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;ul class="plain"&gt;
+                &lt;li&gt;&lt;strong&gt;Выживание (SMP).&lt;/strong&gt; Общий мир, свои дома, приваты и торговля между игроками.&lt;/li&gt;
+                &lt;li&gt;&lt;strong&gt;PvP-арена.&lt;/strong&gt; Дуэли и бои с готовыми наборами предметов.&lt;/li&gt;
+                &lt;li&gt;&lt;strong&gt;Лобби.&lt;/strong&gt; Стартовая площадка, откуда игроки выбирают режим.&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="faq-item" id="rules-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a6" id="q6"&gt;
+            Правила
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a6" role="region" aria-labelledby="q6"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;ol&gt;
+                &lt;li&gt;Не ломайте и не воруйте чужие постройки.&lt;/li&gt;
+                &lt;li&gt;Не используйте читы и запрещённые моды.&lt;/li&gt;
+                &lt;li&gt;Уважайте игроков: без оскорблений и спама.&lt;/li&gt;
+                &lt;li&gt;Не рекламируйте другие серверы.&lt;/li&gt;
+                &lt;li&gt;Решение администрации окончательное.&lt;/li&gt;
+              &lt;/ol&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+      &lt;/div&gt;
+    &lt;/section&gt;&lt;/div&gt;
+
+    &lt;div class="gap"&gt;&lt;/div&gt;
+
+    &lt;div class="reveal"&gt;&lt;section class="slide from-right"&gt;
+      &lt;h2 class="section-title"&gt;Вопросы&lt;/h2&gt;
+      &lt;div class="faq" id="faq"&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a1" id="q1"&gt;
+            Чем занимаемся?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a1" role="region" aria-labelledby="q1"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;p&gt;Мы создаём сайты на заказ: сайты на тему игр, реклама заведений, вики и кастомная тема по договорённости.&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a2" id="q2"&gt;
+            Какая цена?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a2" role="region" aria-labelledby="q2"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;ul class="prices"&gt;
+                &lt;li&gt;&lt;span&gt;Сайт на тему игр&lt;/span&gt;&lt;b&gt;200 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Реклама заведений&lt;/span&gt;&lt;b&gt;250 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Вики&lt;/span&gt;&lt;b&gt;200 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Кастомная тема&lt;/span&gt;&lt;b&gt;по договорённости&lt;/b&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+              &lt;p style="margin-top:12px"&gt;Цена указана за одну страницу. Количество правок и сложные анимации обсуждаем до начала работы.&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a3" id="q3"&gt;
+            Это не обман или вирус?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a3" role="region" aria-labelledby="q3"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;p&gt;Код сайта открыт. Вы можете сами убедиться, что на нём нет ничего опасного.&lt;/p&gt;
+              &lt;p&gt;&lt;a href="#code"&gt;Посмотреть код сайта&lt;/a&gt;&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+      &lt;/div&gt;
+    &lt;/section&gt;&lt;/div&gt;
+
+    &lt;!-- Большой пустой промежуток внизу: здесь виден весь фонтан --&gt;
+    &lt;div class="gap end"&gt;&lt;/div&gt;
+
+    &lt;section class="panel"&gt;&lt;p class="lead" style="font-size:14px"&gt;NEXORA GAMES · sample order · код сайта открыт&lt;/p&gt;&lt;/section&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Страница с кодом (только чтение) --&gt;
+  &lt;div id="view-code" hidden&gt;
+    &lt;header class="top"&gt;
+      &lt;a class="wordmark" href="#home"&gt;NEXORA GAMES&lt;/a&gt;
+      &lt;a class="btn small" href="#home"&gt;← На главную&lt;/a&gt;
+    &lt;/header&gt;
+    &lt;section class="panel"&gt;
+      &lt;h2&gt;Код сайта&lt;/h2&gt;
+      &lt;p class="lead"&gt;Весь код главной страницы. Блок с самим кодом в этом списке пропущен, чтобы не получилась бесконечная вставка.&lt;/p&gt;
+      &lt;div class="actions"&gt;
+        &lt;button class="btn small" type="button" id="copy-src"&gt;Скопировать код&lt;/button&gt;
+        &lt;span class="note" id="copy-src-status" style="margin:0" aria-live="polite"&gt;&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+    &lt;pre class="code-box" id="src" tabindex="0"&gt;(этот блок пропущен)&lt;/pre&gt;
+  &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+/* ЧАСТЬ 4. ОЖИВЛЕНИЕ (JavaScript) */
+
+/* 4.1. Переход между главной и страницей кода по адресу страницы (#code) */
+var viewMain = document.getElementById('view-main');
+var viewCode = document.getElementById('view-code');
+function route() {
+  var isCode = location.hash === '#code';
+  viewMain.hidden = isCode;
+  viewCode.hidden = !isCode;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+
+/* 4.2. Вопросы: клик открывает ответ, остальные закрываются.
+   setOpen закрывает все пункты и при необходимости открывает один. Её же используют кнопки сверху. */
+var items = document.querySelectorAll('.faq-item');
+function setOpen(item, open) {
+  items.forEach(function (other) {
+    other.classList.remove('open');
+    other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+  });
+  if (open) {
+    item.classList.add('open');
+    item.querySelector('.faq-q').setAttribute('aria-expanded', 'true');
+  }
+}
+items.forEach(function (item) {
+  item.querySelector('.faq-q').addEventListener('click', function () {
+    setOpen(item, !item.classList.contains('open'));
+  });
+});
+
+/* Кнопки «Правила» и «Режимы» (у них есть data-open) открывают нужный пункт и прокручивают страницу к нему */
+function openAndShow(id) {
+  var item = document.getElementById(id);
+  setOpen(item, true);
+  setTimeout(function () { item.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); }, 120);
+}
+document.querySelectorAll('[data-open]').forEach(function (b) {
+  b.addEventListener('click', function () { openAndShow(b.getAttribute('data-open')); });
+});
+
+/* 4.3. Копирование. Если браузер не даёт доступ к буферу, просто выделяем текст */
+function copyText(text, fallbackEl, statusEl) {
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(fallbackEl);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    statusEl.textContent = 'Текст выделен. Скопируйте его через меню телефона или Ctrl+C.';
+  }
+  try {
+    navigator.clipboard.writeText(text).then(function () {
+      statusEl.textContent = 'Скопировано.';
+    }, fallback);
+  } catch (err) { fallback(); }
+}
+document.getElementById('copy-ip').addEventListener('click', function () {
+  var ipEl = document.getElementById('ip');
+  copyText(ipEl.textContent, ipEl, document.getElementById('copy-status'));
+});
+/* Кнопка «Играть»: копирует IP и открывает пошаговую инструкцию «Как зайти» */
+document.getElementById('play').addEventListener('click', function () {
+  var ipEl = document.getElementById('ip');
+  copyText(ipEl.textContent, ipEl, document.getElementById('copy-status'));
+  openAndShow('join-item');
+});
+var srcEl = document.getElementById('src');
+document.getElementById('copy-src').addEventListener('click', function () {
+  copyText(srcEl.textContent, srcEl, document.getElementById('copy-src-status'));
+});
+
+/* 4.4. Дракон-спрайт. Спрайт — это картинка из больших «пикселей».
+   Каждая буква ниже — один пиксель, точка — пустое место. Цвет буквы берётся из palette. */
+var sprite = [
+  '..........K.....K.................',
+  '.........KDK...KDK................',
+  '.....K...KDDK..KDK.....K..........',
+  '....KDKKKWWDK.KWDNK...KHKK.KKK....',
+  '....KDDDKWWWDKWWDNNK...KHHKRERKK..',
+  '.....KKDDWWWDDWWDWNNK...KRRRRRRRK.',
+  '.......KWDDWWDWWDWNNK..KKRRRRRRRK.',
+  '........KKKDDWDWDWNNK.KRRRRRRRRRK.',
+  '...........KDDDDDWWNNKRRRRRRBBBBK.',
+  '............KKDDDWRRNRRRRRRKKKKK..',
+  '..........KKRRRRDRRRRRRRRRK.......',
+  '.........KRRRRRRRRRRRRRRRK........',
+  '.......KKKRRRRRRRRRRRRRRK.........',
+  '.K...KKRRRRRRRRRRRRRRRRRK.........',
+  'KDKKKRRRRRRRRRRRRRRRRBRK..........',
+  'KDDRRRRRRRRRBDDBBBDDBKK...........',
+  'KDRRRRRRRRKKKDDKKKDDK.............',
+  'KRRRRRRRKK..KDDK.KDDK.............',
+  '.KKKKKKK.....KK...KK..............'
+];
+var palette = { K: '#2B0F12', R: '#E0552B', D: '#9C2F1B', B: '#F4D9A0', W: '#F2A33A', N: '#C97A22', E: '#FFF6C2', H: '#FFE9B8' };
+var dragon = document.getElementById('dragon');
+var dctx = dragon.getContext('2d');
+sprite.forEach(function (row, y) {
+  for (var x = 0; x &lt; row.length; x++) {
+    if (row[x] !== '.') { dctx.fillStyle = palette[row[x]]; dctx.fillRect(x, y, 1, 1); }
+  }
+});
+
+/* 4.4б. Выезд и уезд при прокрутке.
+   Следим за неподвижной «коробкой» вокруг каждого блока, а не за самим блоком: пока блок спрятан за краем,
+   браузер считает его невидимым. Коробка на экране — ставим блоку класс .in, ушла — снимаем. */
+var zone = document.querySelector('.dragon-zone');
+var pairs = new Map();
+pairs.set(zone, dragon);
+document.querySelectorAll('.reveal').forEach(function (box) { pairs.set(box, box.firstElementChild); });
+if ('IntersectionObserver' in window) {
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      pairs.get(entry.target).classList.toggle('in', entry.isIntersecting);
+    });
+  }, { threshold: 0.2 });
+  pairs.forEach(function (el, box) { seen.observe(box); });
+} else {
+  pairs.forEach(function (el) { el.classList.add('in'); });
+}
+
+/* 4.5. Фон-фонтан. Рисуем на холсте 60 раз в секунду.
+   Слои: нижнее свечение, фиолетовое «пламя» по краям, голубой столб, светлые потоки внутри, капли вокруг. */
+(function () {
+  var canvas = document.getElementById('fountain');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, cx = 0, baseHalf = 0, drops = [];
+  var reduce = false;
+
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    /* на телефоне адресная строка меняет высоту при прокрутке: такие мелкие скачки пропускаем */
+    if (W &amp;&amp; w === W &amp;&amp; Math.abs(h - H) &lt; 150) { return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = w; H = h; cx = W / 2;
+    baseHalf = Math.min(W * 0.3, 210);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drops = [];
+    var count = Math.max(16, Math.round(W / 24));
+    for (var i = 0; i &lt; count; i++) {
+      var side = Math.random() &lt; 0.5 ? -1 : 1;
+      drops.push({
+        side: side,
+        off: baseHalf * 1.25 + Math.random() * Math.max(10, W / 2 - baseHalf * 1.25),
+        y: Math.random() * H,
+        r: 2 + Math.random() * 4.5,
+        v: 10 + Math.random() * 24,
+        phase: Math.random() * 6.28
+      });
+    }
+  }
+
+  /* Половина ширины столба на высоте y01 (0 — верх экрана, 1 — низ): сужается в середине, расширяется к краям */
+  function half(y01, t) {
+    var shape = 0.55 + 0.45 * Math.pow(Math.abs(y01 - 0.42) * 1.7, 1.5);
+    shape += 0.05 * Math.sin(y01 * 7 - t * 0.8) + 0.03 * Math.sin(y01 * 17 + t * 1.3);
+    return baseHalf * shape;
+  }
+
+  /* Фигура столба: левый край сверху вниз, затем правый снизу вверх. wob — дрожание краёв, как у пламени */
+  function column(scale, wob, stops, t) {
+    var step = 8, n = Math.ceil(H / step) + 2, i, y, h, a, b;
+    var left = [], right = [];
+    for (i = -2; i &lt;= n; i++) {
+      y = i * step; h = half(y / H, t) * scale;
+      a = Math.sin(y * 0.045 + t * 2.2) * wob + Math.sin(y * 0.11 - t * 3.1) * wob * 0.5;
+      b = Math.sin(y * 0.05 - t * 2.0 + 2) * wob + Math.sin(y * 0.1 + t * 2.7) * wob * 0.5;
+      left.push([cx - h - a, y]); right.push([cx + h + b, y]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(left[0][0], left[0][1]);
+    for (i = 1; i &lt; left.length; i++) { ctx.lineTo(left[i][0], left[i][1]); }
+    for (i = right.length - 1; i &gt;= 0; i--) { ctx.lineTo(right[i][0], right[i][1]); }
+    ctx.closePath();
+    var span = baseHalf * scale * 1.35;
+    var g = ctx.createLinearGradient(cx - span, 0, cx + span, 0);
+    stops.forEach(function (s) { g.addColorStop(s[0], s[1]); });
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  var outer = [[0, 'rgba(150,90,255,0)'], [0.1, 'rgba(150,90,255,0.85)'], [0.28, 'rgba(80,45,180,0.7)'], [0.5, 'rgba(40,24,110,0.5)'], [0.72, 'rgba(80,45,180,0.7)'], [0.9, 'rgba(150,90,255,0.85)'], [1, 'rgba(150,90,255,0)']];
+  var inner = [[0, 'rgba(60,190,255,0)'], [0.1, 'rgba(70,205,255,0.85)'], [0.5, 'rgba(170,240,255,0.95)'], [0.9, 'rgba(70,205,255,0.85)'], [1, 'rgba(60,190,255,0)']];
+
+  function drawStreaks(t) {
+    ctx.lineCap = 'round';
+    for (var k = 0; k &lt; 6; k++) {
+      ctx.beginPath();
+      for (var y = -10; y &lt;= H + 10; y += 10) {
+        var x = cx + Math.sin(y * 0.012 + t * 0.7 + k * 1.1) * half(y / H, t) * 0.55 * Math.cos(k * 0.9);
+        if (y === -10) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+      }
+      ctx.lineWidth = 12 + (k % 3) * 8;
+      ctx.strokeStyle = 'rgba(225,250,255,0.16)';
+      ctx.stroke();
+    }
+  }
+
+  function drawFloor() {
+    ctx.save();
+    ctx.translate(cx, H);
+    ctx.scale(1, 0.22);
+    var r = Math.max(W * 0.6, 300);
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, 'rgba(70,200,255,0.55)');
+    g.addColorStop(1, 'rgba(70,200,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  function drawDrop(d, t) {
+    var x = cx + d.side * d.off + Math.sin(t * 0.8 + d.phase) * 8;
+    ctx.fillStyle = 'rgba(91,214,255,0.14)';
+    ctx.beginPath(); ctx.arc(x, d.y, d.r * 3, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(130,230,255,0.92)';
+    ctx.beginPath(); ctx.ellipse(x, d.y, d.r * 0.62, d.r * 1.15, Math.sin(t + d.phase) * 0.3, 0, 6.2832); ctx.fill();
+  }
+
+  var last = 0;
+  function frame(now) {
+    var t = now / 1000;
+    var dt = Math.min(t - last, 0.05);
+    last = t;
+    ctx.clearRect(0, 0, W, H);
+    drawFloor();
+    column(1.22, 12, outer, t);
+    column(0.86, 5, inner, t);
+    drawStreaks(t);
+    drops.forEach(function (d) {
+      d.y -= d.v * dt;
+      if (d.y &lt; -10) { d.y = H + 10; }
+      drawDrop(d, t);
+    });
+    if (!reduce) { requestAnimationFrame(frame); }
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+})();
+&lt;/script&gt;
+</pre>
+  </div>
+
+</div>
+
+<script>
+/* ЧАСТЬ 4. ОЖИВЛЕНИЕ (JavaScript) */
+
+/* 4.1. Переход между главной и страницей кода по адресу страницы (#code) */
+var viewMain = document.getElementById('view-main');
+var viewCode = document.getElementById('view-code');
+function route() {
+  var isCode = location.hash === '#code';
+  viewMain.hidden = isCode;
+  viewCode.hidden = !isCode;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+
+/* 4.2. Вопросы: клик открывает ответ, остальные закрываются.
+   setOpen закрывает все пункты и при необходимости открывает один. Её же используют кнопки сверху. */
+var items = document.querySelectorAll('.faq-item');
+function setOpen(item, open) {
+  items.forEach(function (other) {
+    other.classList.remove('open');
+    other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+  });
+  if (open) {
+    item.classList.add('open');
+    item.querySelector('.faq-q').setAttribute('aria-expanded', 'true');
+  }
+}
+items.forEach(function (item) {
+  item.querySelector('.faq-q').addEventListener('click', function () {
+    setOpen(item, !item.classList.contains('open'));
+  });
+});
+
+/* Кнопки «Правила» и «Режимы» (у них есть data-open) открывают нужный пункт и прокручивают страницу к нему */
+function openAndShow(id) {
+  var item = document.getElementById(id);
+  setOpen(item, true);
+  setTimeout(function () { item.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); }, 120);
+}
+document.querySelectorAll('[data-open]').forEach(function (b) {
+  b.addEventListener('click', function () { openAndShow(b.getAttribute('data-open')); });
+});
+
+/* 4.3. Копирование. Если браузер не даёт доступ к буферу, просто выделяем текст */
+function copyText(text, fallbackEl, statusEl) {
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(fallbackEl);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    statusEl.textContent = 'Текст выделен. Скопируйте его через меню телефона или Ctrl+C.';
+  }
+  try {
+    navigator.clipboard.writeText(text).then(function () {
+      statusEl.textContent = 'Скопировано.';
+    }, fallback);
+  } catch (err) { fallback(); }
+}
+document.getElementById('copy-ip').addEventListener('click', function () {
+  var ipEl = document.getElementById('ip');
+  copyText(ipEl.textContent, ipEl, document.getElementById('copy-status'));
+});
+/* Кнопка «Играть»: копирует IP и открывает пошаговую инструкцию «Как зайти» */
+document.getElementById('play').addEventListener('click', function () {
+  var ipEl = document.getElementById('ip');
+  copyText(ipEl.textContent, ipEl, document.getElementById('copy-status'));
+  openAndShow('join-item');
+});
+var srcEl = document.getElementById('src');
+document.getElementById('copy-src').addEventListener('click', function () {
+  copyText(srcEl.textContent, srcEl, document.getElementById('copy-src-status'));
+});
+
+/* 4.4. Дракон-спрайт. Спрайт — это картинка из больших «пикселей».
+   Каждая буква ниже — один пиксель, точка — пустое место. Цвет буквы берётся из palette. */
+var sprite = [
+  '..........K.....K.................',
+  '.........KDK...KDK................',
+  '.....K...KDDK..KDK.....K..........',
+  '....KDKKKWWDK.KWDNK...KHKK.KKK....',
+  '....KDDDKWWWDKWWDNNK...KHHKRERKK..',
+  '.....KKDDWWWDDWWDWNNK...KRRRRRRRK.',
+  '.......KWDDWWDWWDWNNK..KKRRRRRRRK.',
+  '........KKKDDWDWDWNNK.KRRRRRRRRRK.',
+  '...........KDDDDDWWNNKRRRRRRBBBBK.',
+  '............KKDDDWRRNRRRRRRKKKKK..',
+  '..........KKRRRRDRRRRRRRRRK.......',
+  '.........KRRRRRRRRRRRRRRRK........',
+  '.......KKKRRRRRRRRRRRRRRK.........',
+  '.K...KKRRRRRRRRRRRRRRRRRK.........',
+  'KDKKKRRRRRRRRRRRRRRRRBRK..........',
+  'KDDRRRRRRRRRBDDBBBDDBKK...........',
+  'KDRRRRRRRRKKKDDKKKDDK.............',
+  'KRRRRRRRKK..KDDK.KDDK.............',
+  '.KKKKKKK.....KK...KK..............'
+];
+var palette = { K: '#2B0F12', R: '#E0552B', D: '#9C2F1B', B: '#F4D9A0', W: '#F2A33A', N: '#C97A22', E: '#FFF6C2', H: '#FFE9B8' };
+var dragon = document.getElementById('dragon');
+var dctx = dragon.getContext('2d');
+sprite.forEach(function (row, y) {
+  for (var x = 0; x < row.length; x++) {
+    if (row[x] !== '.') { dctx.fillStyle = palette[row[x]]; dctx.fillRect(x, y, 1, 1); }
+  }
+});
+
+/* 4.4б. Выезд и уезд при прокрутке.
+   Следим за неподвижной «коробкой» вокруг каждого блока, а не за самим блоком: пока блок спрятан за краем,
+   браузер считает его невидимым. Коробка на экране — ставим блоку класс .in, ушла — снимаем. */
+var zone = document.querySelector('.dragon-zone');
+var pairs = new Map();
+pairs.set(zone, dragon);
+document.querySelectorAll('.reveal').forEach(function (box) { pairs.set(box, box.firstElementChild); });
+if ('IntersectionObserver' in window) {
+  var seen = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      pairs.get(entry.target).classList.toggle('in', entry.isIntersecting);
+    });
+  }, { threshold: 0.2 });
+  pairs.forEach(function (el, box) { seen.observe(box); });
+} else {
+  pairs.forEach(function (el) { el.classList.add('in'); });
+}
+
+/* 4.5. Фон-фонтан. Рисуем на холсте 60 раз в секунду.
+   Слои: нижнее свечение, фиолетовое «пламя» по краям, голубой столб, светлые потоки внутри, капли вокруг. */
+(function () {
+  var canvas = document.getElementById('fountain');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, cx = 0, baseHalf = 0, drops = [];
+  var reduce = false;
+
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    /* на телефоне адресная строка меняет высоту при прокрутке: такие мелкие скачки пропускаем */
+    if (W && w === W && Math.abs(h - H) < 150) { return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = w; H = h; cx = W / 2;
+    baseHalf = Math.min(W * 0.3, 210);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drops = [];
+    var count = Math.max(16, Math.round(W / 24));
+    for (var i = 0; i < count; i++) {
+      var side = Math.random() < 0.5 ? -1 : 1;
+      drops.push({
+        side: side,
+        off: baseHalf * 1.25 + Math.random() * Math.max(10, W / 2 - baseHalf * 1.25),
+        y: Math.random() * H,
+        r: 2 + Math.random() * 4.5,
+        v: 10 + Math.random() * 24,
+        phase: Math.random() * 6.28
+      });
+    }
+  }
+
+  /* Половина ширины столба на высоте y01 (0 — верх экрана, 1 — низ): сужается в середине, расширяется к краям */
+  function half(y01, t) {
+    var shape = 0.55 + 0.45 * Math.pow(Math.abs(y01 - 0.42) * 1.7, 1.5);
+    shape += 0.05 * Math.sin(y01 * 7 - t * 0.8) + 0.03 * Math.sin(y01 * 17 + t * 1.3);
+    return baseHalf * shape;
+  }
+
+  /* Фигура столба: левый край сверху вниз, затем правый снизу вверх. wob — дрожание краёв, как у пламени */
+  function column(scale, wob, stops, t) {
+    var step = 8, n = Math.ceil(H / step) + 2, i, y, h, a, b;
+    var left = [], right = [];
+    for (i = -2; i <= n; i++) {
+      y = i * step; h = half(y / H, t) * scale;
+      a = Math.sin(y * 0.045 + t * 2.2) * wob + Math.sin(y * 0.11 - t * 3.1) * wob * 0.5;
+      b = Math.sin(y * 0.05 - t * 2.0 + 2) * wob + Math.sin(y * 0.1 + t * 2.7) * wob * 0.5;
+      left.push([cx - h - a, y]); right.push([cx + h + b, y]);
+    }
+    ctx.beginPath();
+    ctx.moveTo(left[0][0], left[0][1]);
+    for (i = 1; i < left.length; i++) { ctx.lineTo(left[i][0], left[i][1]); }
+    for (i = right.length - 1; i >= 0; i--) { ctx.lineTo(right[i][0], right[i][1]); }
+    ctx.closePath();
+    var span = baseHalf * scale * 1.35;
+    var g = ctx.createLinearGradient(cx - span, 0, cx + span, 0);
+    stops.forEach(function (s) { g.addColorStop(s[0], s[1]); });
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  var outer = [[0, 'rgba(150,90,255,0)'], [0.1, 'rgba(150,90,255,0.85)'], [0.28, 'rgba(80,45,180,0.7)'], [0.5, 'rgba(40,24,110,0.5)'], [0.72, 'rgba(80,45,180,0.7)'], [0.9, 'rgba(150,90,255,0.85)'], [1, 'rgba(150,90,255,0)']];
+  var inner = [[0, 'rgba(60,190,255,0)'], [0.1, 'rgba(70,205,255,0.85)'], [0.5, 'rgba(170,240,255,0.95)'], [0.9, 'rgba(70,205,255,0.85)'], [1, 'rgba(60,190,255,0)']];
+
+  function drawStreaks(t) {
+    ctx.lineCap = 'round';
+    for (var k = 0; k < 6; k++) {
+      ctx.beginPath();
+      for (var y = -10; y <= H + 10; y += 10) {
+        var x = cx + Math.sin(y * 0.012 + t * 0.7 + k * 1.1) * half(y / H, t) * 0.55 * Math.cos(k * 0.9);
+        if (y === -10) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+      }
+      ctx.lineWidth = 12 + (k % 3) * 8;
+      ctx.strokeStyle = 'rgba(225,250,255,0.16)';
+      ctx.stroke();
+    }
+  }
+
+  function drawFloor() {
+    ctx.save();
+    ctx.translate(cx, H);
+    ctx.scale(1, 0.22);
+    var r = Math.max(W * 0.6, 300);
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, 'rgba(70,200,255,0.55)');
+    g.addColorStop(1, 'rgba(70,200,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  function drawDrop(d, t) {
+    var x = cx + d.side * d.off + Math.sin(t * 0.8 + d.phase) * 8;
+    ctx.fillStyle = 'rgba(91,214,255,0.14)';
+    ctx.beginPath(); ctx.arc(x, d.y, d.r * 3, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(130,230,255,0.92)';
+    ctx.beginPath(); ctx.ellipse(x, d.y, d.r * 0.62, d.r * 1.15, Math.sin(t + d.phase) * 0.3, 0, 6.2832); ctx.fill();
+  }
+
+  var last = 0;
+  function frame(now) {
+    var t = now / 1000;
+    var dt = Math.min(t - last, 0.05);
+    last = t;
+    ctx.clearRect(0, 0, W, H);
+    drawFloor();
+    column(1.22, 12, outer, t);
+    column(0.86, 5, inner, t);
+    drawStreaks(t);
+    drops.forEach(function (d) {
+      d.y -= d.v * dt;
+      if (d.y < -10) { d.y = H + 10; }
+      drawDrop(d, t);
+    });
+    if (!reduce) { requestAnimationFrame(frame); }
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>

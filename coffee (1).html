@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>NEXORA COFFEE</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* ЧАСТЬ 1. СТИЛИ (CSS)
+   Макет: одна колонка. Сверху название и описание, под ними рамка для фото, потом карточка с адресом и вопросы.
+   Между блоками пустые промежутки (.gap), как в вашем макете с точками. Все цвета пастельные. */
+
+/* Цвета и шрифты в одном месте. Поменяли значение здесь — поменялось на всём сайте. */
+:root {
+  --bg: #F8F2FA;
+  --ink: #43303F;
+  --muted: #7B6677;
+  --peach: #FFD9C7;
+  --mint: #CFEBDD;
+  --lilac: #E2D9F6;
+  --butter: #FFF0BF;
+  --rose: #F6CAD6;
+  --card: rgba(255, 255, 255, 0.78);
+  --line: #E6D7E8;
+  --accent: #B45873;
+  --accent-ink: #FFFFFF;
+  --code-bg: #43303F;
+  --code-fg: #FBEFF5;
+  --head: "Comfortaa", "Trebuchet MS", sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  padding-block: 0 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+a { color: #A04A66; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* Мягкие цветные пятна на фоне. Они медленно плавают и не мешают тексту */
+.blobs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.blob { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(48px); opacity: 0.7; animation: float 22s ease-in-out infinite; }
+.blob.b1 { background: var(--peach); top: -80px; left: -100px; }
+.blob.b2 { background: var(--mint); top: 38%; right: -140px; animation-delay: -7s; }
+.blob.b3 { background: var(--lilac); bottom: -100px; left: 10%; animation-delay: -13s; }
+@keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, -40px); } }
+
+/* Пустой промежуток между блоками */
+.gap { height: clamp(32px, 7vh, 72px); }
+
+/* Шапка */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px; flex-wrap: wrap; }
+.wordmark { font-family: var(--head); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; color: var(--ink); text-decoration: none; }
+.pill { font-family: var(--head); font-weight: 500; font-size: 13px; color: var(--ink); text-decoration: none; background: var(--card); border: 2px solid var(--line); padding: 8px 16px; border-radius: 999px; transition: background 0.2s, transform 0.2s; }
+.pill:hover { background: var(--butter); transform: translateY(-1px); }
+
+/* Заголовок и описание */
+h1 { font-family: var(--head); font-weight: 700; font-size: clamp(30px, 8.5vw, 50px); line-height: 1.1; margin: 0 0 12px; }
+h2 { font-family: var(--head); font-weight: 700; font-size: 22px; margin: 0 0 14px; }
+.lead { font-size: 19px; color: var(--muted); margin: 0; }
+
+/* Рамка под фото кафе. Когда будет настоящее фото, внутрь кладётся <img> */
+.photo { margin-top: 24px; aspect-ratio: 16 / 10; max-width: 100%; border-radius: 28px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 18px 40px -24px rgba(67, 48, 63, 0.5); }
+.photo svg, .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Карточка с адресом */
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: 22px; }
+.card.mint { background: #E7F5EE; border-color: #CFE6DA; }
+.addr-label { display: flex; align-items: center; gap: 10px; font-family: var(--head); font-weight: 700; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.addr { font-size: 20px; font-weight: 600; margin: 0 0 16px; }
+
+/* Кнопка */
+.btn { display: inline-block; font-family: var(--head); font-weight: 700; font-size: 15px; padding: 12px 22px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px var(--accent); }
+.note { margin: 12px 0 0; min-height: 1.4em; color: var(--muted); font-size: 15px; }
+
+/* Вопросы: ответы раскрываются плавно (трюк с grid-template-rows от 0fr до 1fr) */
+.faq { display: flex; flex-direction: column; gap: 12px; }
+.faq-item { border: 2px solid var(--line); border-radius: 22px; background: var(--card); transition: box-shadow 0.3s, border-color 0.3s; }
+.faq-item:nth-child(1) { background: #FFEEE5; }
+.faq-item:nth-child(2) { background: #E7F5EE; }
+.faq-item:nth-child(3) { background: #EEE8FA; }
+.faq-item.open { border-color: var(--accent); box-shadow: 0 12px 28px -18px var(--accent); }
+.faq-q { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 20px; cursor: pointer; font-family: var(--head); font-weight: 700; font-size: 17px; border-radius: 22px; }
+.faq-q:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.faq-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; position: relative; transition: transform 0.35s ease, background 0.25s; }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 3px; border-radius: 2px; background: var(--accent); transform: translate(-50%, -50%); transition: background 0.25s; }
+.faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.faq-item.open .faq-icon { transform: rotate(135deg); background: var(--accent); }
+.faq-item.open .faq-icon::before, .faq-item.open .faq-icon::after { background: #fff; }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility 0.35s; }
+.faq-item.open .faq-a > div { visibility: visible; }
+.faq-body { padding: 0 20px 20px; color: var(--muted); }
+.faq-body p { margin: 0 0 10px; }
+.faq-body p:last-child { margin: 0; }
+.prices { list-style: none; margin: 0; padding: 0; }
+.prices li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 2px solid rgba(67, 48, 63, 0.08); color: var(--ink); }
+.prices li:first-child { border-top: 0; }
+.prices b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Страница с кодом */
+.code-box { background: var(--code-bg); color: var(--code-fg); border-radius: 18px; padding: 18px; overflow: auto; max-height: 70vh; margin: 16px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre; tab-size: 2; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+footer { color: var(--muted); font-size: 14px; }
+
+/* Анимации работают всегда, даже если на телефоне включено «уменьшить движение» */
+</style>
+
+<!-- ЧАСТЬ 2. ФОН: три цветных пятна позади страницы -->
+<div class="blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- ЧАСТЬ 3. СТРУКТУРА СТРАНИЦЫ (HTML): всё, что видит человек -->
+<div class="wrap">
+
+  <!-- Главная -->
+  <div id="view-main">
+    <header class="top">
+      <a class="wordmark" href="#home">NEXORA COFFEE</a>
+      <a class="pill" href="#code">Код сайта</a>
+    </header>
+
+    <section>
+      <h1>NEXORA COFFEE</h1>
+      <p class="lead">Уютное кафе на окраине города.</p>
+
+      <!-- Иллюстрация кафе, нарисованная кодом (SVG). Чтобы поставить настоящее фото, замените всё внутри
+           блока на: <img src="photo.jpg" alt="Фото кафе">  и положите photo.jpg рядом с этим файлом. -->
+      <div class="photo" id="photo">
+          <svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Иллюстрация: уютное кафе NEXORA COFFEE с полосатым навесом и столиками на улице">
+          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9C7"/><stop offset="1" stop-color="#E9DDF7"/></linearGradient><linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3C9"/><stop offset="1" stop-color="#FFD9B0"/></linearGradient></defs>
+          <rect width="640" height="400" fill="url(#sky)"/>
+          <circle cx="548" cy="64" r="34" fill="#FFF0BF"/>
+          <g fill="#fff" opacity=".85"><ellipse cx="96" cy="66" rx="46" ry="13"/><ellipse cx="124" cy="55" rx="28" ry="13"/><ellipse cx="400" cy="44" rx="40" ry="11"/><ellipse cx="424" cy="35" rx="22" ry="10"/></g>
+          <ellipse cx="50" cy="332" rx="130" ry="62" fill="#CFEBDD"/><ellipse cx="610" cy="336" rx="140" ry="66" fill="#BFE2D0"/>
+          <rect y="338" width="640" height="62" fill="#EADFF2"/><rect y="338" width="640" height="7" fill="#DCCBE6"/>
+          <rect x="110" y="112" width="420" height="228" rx="6" fill="#FFF6EE"/>
+          <rect x="104" y="100" width="432" height="18" rx="6" fill="#F6CAD6"/>
+          <path d="M118 130 Q320 160 522 130" fill="none" stroke="#C9B4D1" stroke-width="1.5"/>
+          <circle cx="122.0" cy="135.6" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="122.0" cy="135.6" r="3.6" fill="#FFE08A"/>
+          <circle cx="152.5" cy="139.7" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="152.5" cy="139.7" r="3.6" fill="#FFC9B3"/>
+          <circle cx="183.0" cy="143.1" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="183.0" cy="143.1" r="3.6" fill="#FFE08A"/>
+          <circle cx="213.5" cy="145.8" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="213.5" cy="145.8" r="3.6" fill="#FFC9B3"/>
+          <circle cx="244.0" cy="147.9" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="244.0" cy="147.9" r="3.6" fill="#FFE08A"/>
+          <circle cx="274.5" cy="149.2" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="274.5" cy="149.2" r="3.6" fill="#FFC9B3"/>
+          <circle cx="305.0" cy="149.9" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="305.0" cy="149.9" r="3.6" fill="#FFE08A"/>
+          <circle cx="335.5" cy="149.9" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="335.5" cy="149.9" r="3.6" fill="#FFC9B3"/>
+          <circle cx="366.0" cy="149.2" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="366.0" cy="149.2" r="3.6" fill="#FFE08A"/>
+          <circle cx="396.5" cy="147.8" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="396.5" cy="147.8" r="3.6" fill="#FFC9B3"/>
+          <circle cx="427.0" cy="145.8" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="427.0" cy="145.8" r="3.6" fill="#FFE08A"/>
+          <circle cx="457.5" cy="143.0" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="457.5" cy="143.0" r="3.6" fill="#FFC9B3"/>
+          <circle cx="488.0" cy="139.6" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="488.0" cy="139.6" r="3.6" fill="#FFE08A"/>
+          <circle cx="518.5" cy="135.5" r="9" fill="#FFF0BF" opacity=".35"/><circle cx="518.5" cy="135.5" r="3.6" fill="#FFC9B3"/>
+          <rect x="212" y="148" width="216" height="38" rx="19" fill="#43303F"/>
+          <text x="320" y="173" text-anchor="middle" font-family="Comfortaa, Trebuchet MS, sans-serif" font-weight="700" font-size="18" letter-spacing="2" fill="#FFF0BF">NEXORA COFFEE</text>
+          <rect x="128" y="196" width="38" height="24" fill="#F6CAD6"/><circle cx="147" cy="220" r="19" fill="#F6CAD6"/>
+          <rect x="166" y="196" width="38" height="24" fill="#FFFFFF"/><circle cx="185" cy="220" r="19" fill="#FFFFFF"/>
+          <rect x="204" y="196" width="38" height="24" fill="#F6CAD6"/><circle cx="223" cy="220" r="19" fill="#F6CAD6"/>
+          <rect x="242" y="196" width="38" height="24" fill="#FFFFFF"/><circle cx="261" cy="220" r="19" fill="#FFFFFF"/>
+          <rect x="280" y="196" width="38" height="24" fill="#F6CAD6"/><circle cx="299" cy="220" r="19" fill="#F6CAD6"/>
+          <rect x="318" y="196" width="38" height="24" fill="#FFFFFF"/><circle cx="337" cy="220" r="19" fill="#FFFFFF"/>
+          <rect x="356" y="196" width="38" height="24" fill="#F6CAD6"/><circle cx="375" cy="220" r="19" fill="#F6CAD6"/>
+          <rect x="394" y="196" width="38" height="24" fill="#FFFFFF"/><circle cx="413" cy="220" r="19" fill="#FFFFFF"/>
+          <rect x="432" y="196" width="38" height="24" fill="#F6CAD6"/><circle cx="451" cy="220" r="19" fill="#F6CAD6"/>
+          <rect x="470" y="196" width="38" height="24" fill="#FFFFFF"/><circle cx="489" cy="220" r="19" fill="#FFFFFF"/>
+          <rect x="128" y="192" width="380" height="6" rx="3" fill="#E8A9BC"/>
+          <rect x="140" y="246" width="176" height="84" rx="10" fill="url(#glow)"/>
+          <g stroke="#fff" stroke-width="6" fill="none"><rect x="140" y="246" width="176" height="84" rx="10"/><path d="M228 246V330"/></g>
+          <rect x="150" y="296" width="70" height="5" rx="2.5" fill="#E8B896"/><rect x="236" y="296" width="70" height="5" rx="2.5" fill="#E8B896"/>
+          <rect x="158" y="283" width="13" height="13" rx="3" fill="#fff"/>
+          <rect x="176" y="283" width="13" height="13" rx="3" fill="#F6CAD6"/>
+          <rect x="194" y="283" width="13" height="13" rx="3" fill="#CFEBDD"/>
+          <rect x="246" y="283" width="13" height="13" rx="3" fill="#E2D9F6"/>
+          <rect x="266" y="283" width="13" height="13" rx="3" fill="#fff"/>
+          <rect x="286" y="283" width="13" height="13" rx="3" fill="#F6CAD6"/>
+          <path d="M190 246V260M270 246V258" stroke="#C9A38A" stroke-width="2"/><path d="M178 272a12 12 0 0 1 24 0z" fill="#F6CAD6"/><path d="M258 270a12 12 0 0 1 24 0z" fill="#E2D9F6"/>
+          <rect x="346" y="236" width="76" height="104" rx="10" fill="#CFEBDD"/>
+          <circle cx="384" cy="266" r="17" fill="url(#glow)" stroke="#fff" stroke-width="5"/>
+          <rect x="356" y="292" width="56" height="40" rx="6" fill="#BFE2D0"/><circle cx="410" cy="300" r="4" fill="#E8B896"/>
+          <rect x="364" y="226" width="40" height="14" rx="7" fill="#FFF0BF"/><text x="384" y="237" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="700" font-size="9" fill="#7B6677">OPEN</text>
+          <rect x="440" y="246" width="72" height="84" rx="10" fill="url(#glow)"/><g stroke="#fff" stroke-width="6" fill="none"><rect x="440" y="246" width="72" height="84" rx="10"/></g>
+          <path d="M458 330V300a18 18 0 0 1 36 0V330z" fill="#E9F6EE"/><path d="M476 300c-10-10-6-22 0-26 6 4 10 16 0 26z" fill="#9FD3B8"/>
+          <rect x="322" y="316" width="20" height="24" rx="4" fill="#F6CAD6"/><ellipse cx="332" cy="306" rx="14" ry="12" fill="#9FD3B8"/><ellipse cx="326" cy="300" rx="8" ry="10" fill="#B7E0CB"/>
+          <rect x="436" y="316" width="20" height="24" rx="4" fill="#F6CAD6"/><ellipse cx="446" cy="306" rx="14" ry="12" fill="#9FD3B8"/><ellipse cx="440" cy="300" rx="8" ry="10" fill="#B7E0CB"/>
+          <ellipse cx="160" cy="364" rx="34" ry="7" fill="#fff" stroke="#E6D7E8" stroke-width="2"/>
+          <rect x="158" y="364" width="4" height="26" fill="#C9B4D1"/><ellipse cx="160" cy="392" rx="14" ry="3" fill="#C9B4D1"/>
+          <rect x="151" y="348" width="14" height="14" rx="3" fill="#F6CAD6"/><path d="M165 352a5 5 0 0 1 0 8" fill="none" stroke="#F6CAD6" stroke-width="3"/>
+          <path d="M156 344c-3-5 3-6 0-11M161 344c-3-5 3-6 0-11" fill="none" stroke="#C9B4D1" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <rect x="99" y="352" width="22" height="9" rx="4" fill="#E2D9F6"/><rect x="101" y="361" width="3" height="26" fill="#B9A6C6"/><rect x="116" y="361" width="3" height="26" fill="#B9A6C6"/><rect x="99" y="330" width="6" height="26" rx="3" fill="#E2D9F6"/>
+          <rect x="199" y="352" width="22" height="9" rx="4" fill="#E2D9F6"/><rect x="201" y="361" width="3" height="26" fill="#B9A6C6"/><rect x="216" y="361" width="3" height="26" fill="#B9A6C6"/><rect x="215" y="330" width="6" height="26" rx="3" fill="#E2D9F6"/>
+          <ellipse cx="480" cy="364" rx="34" ry="7" fill="#fff" stroke="#E6D7E8" stroke-width="2"/>
+          <rect x="478" y="364" width="4" height="26" fill="#C9B4D1"/><ellipse cx="480" cy="392" rx="14" ry="3" fill="#C9B4D1"/>
+          <rect x="471" y="348" width="14" height="14" rx="3" fill="#F6CAD6"/><path d="M485 352a5 5 0 0 1 0 8" fill="none" stroke="#F6CAD6" stroke-width="3"/>
+          <path d="M476 344c-3-5 3-6 0-11M481 344c-3-5 3-6 0-11" fill="none" stroke="#C9B4D1" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+          <rect x="419" y="352" width="22" height="9" rx="4" fill="#E2D9F6"/><rect x="421" y="361" width="3" height="26" fill="#B9A6C6"/><rect x="436" y="361" width="3" height="26" fill="#B9A6C6"/><rect x="419" y="330" width="6" height="26" rx="3" fill="#E2D9F6"/>
+          <rect x="519" y="352" width="22" height="9" rx="4" fill="#E2D9F6"/><rect x="521" y="361" width="3" height="26" fill="#B9A6C6"/><rect x="536" y="361" width="3" height="26" fill="#B9A6C6"/><rect x="535" y="330" width="6" height="26" rx="3" fill="#E2D9F6"/>
+          </svg>
+      </div>
+    </section>
+
+    <div class="gap"></div>
+
+    <section class="card mint">
+      <p class="addr-label">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5a6.5 6.5 0 0 0-6.5 6.5c0 4.6 6.5 10.5 6.5 10.5S16.5 12.600 16.500 8A6.500 6.500 0 0 0 10 1.500z" fill="#B45873"/><circle cx="10" cy="8" r="2.4" fill="#fff"/></svg>
+        Адрес
+      </p>
+      <p class="addr" id="addr">г. Отовка, ул. Зюзино, д. 52</p>
+      <button class="btn" type="button" id="copy-addr">Скопировать адрес</button>
+      <p class="note" id="copy-status" aria-live="polite"></p>
+    </section>
+
+    <div class="gap"></div>
+
+    <section>
+      <h2>Вопросы</h2>
+      <div class="faq" id="faq">
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a1" id="q1">
+            Чем занимаемся?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a1" role="region" aria-labelledby="q1">
+            <div><div class="faq-body">
+              <p>Мы создаём сайты на заказ: сайты на тему игр, реклама заведений, вики и кастомная тема по договорённости.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a2" id="q2">
+            Какая цена?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a2" role="region" aria-labelledby="q2">
+            <div><div class="faq-body">
+              <ul class="prices">
+                <li><span>Сайт на тему игр</span><b>200 ₽</b></li>
+                <li><span>Реклама заведений</span><b>250 ₽</b></li>
+                <li><span>Вики</span><b>200 ₽</b></li>
+                <li><span>Кастомная тема</span><b>по договорённости</b></li>
+              </ul>
+              <p style="margin-top:12px">Цена указана за одну страницу. Количество правок и сложные анимации обсуждаем до начала работы.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a3" id="q3">
+            Это не обман или вирус?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a3" role="region" aria-labelledby="q3">
+            <div><div class="faq-body">
+              <p>Код сайта открыт. Вы можете сами убедиться, что на нём нет ничего опасного.</p>
+              <p><a href="#code">Посмотреть код сайта</a></p>
+            </div></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="gap"></div>
+    <footer>NEXORA COFFEE · пример оформления для заведения</footer>
+  </div>
+
+  <!-- Страница с кодом (только чтение) -->
+  <div id="view-code" hidden>
+    <header class="top">
+      <a class="wordmark" href="#home">NEXORA COFFEE</a>
+      <a class="pill" href="#home">← На главную</a>
+    </header>
+    <section class="card">
+      <h2>Код сайта</h2>
+      <p class="lead" style="font-size:16px">Весь код главной страницы. Блок с самим кодом в этом списке пропущен, чтобы не получилась бесконечная вставка.</p>
+      <div class="actions">
+        <button class="btn" type="button" id="copy-src">Скопировать код</button>
+        <span class="note" id="copy-src-status" style="margin:0" aria-live="polite"></span>
+      </div>
+    </section>
+    <pre class="code-box" id="src" tabindex="0">&lt;title&gt;NEXORA COFFEE&lt;/title&gt;
+&lt;meta name="claude:viewport-fit-sides" content="cover"&gt;
+&lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&amp;family=Nunito:wght@400;600;700&amp;display=swap"&gt;
+&lt;style&gt;
+/* ЧАСТЬ 1. СТИЛИ (CSS)
+   Макет: одна колонка. Сверху название и описание, под ними рамка для фото, потом карточка с адресом и вопросы.
+   Между блоками пустые промежутки (.gap), как в вашем макете с точками. Все цвета пастельные. */
+
+/* Цвета и шрифты в одном месте. Поменяли значение здесь — поменялось на всём сайте. */
+:root {
+  --bg: #F8F2FA;
+  --ink: #43303F;
+  --muted: #7B6677;
+  --peach: #FFD9C7;
+  --mint: #CFEBDD;
+  --lilac: #E2D9F6;
+  --butter: #FFF0BF;
+  --rose: #F6CAD6;
+  --card: rgba(255, 255, 255, 0.78);
+  --line: #E6D7E8;
+  --accent: #B45873;
+  --accent-ink: #FFFFFF;
+  --code-bg: #43303F;
+  --code-fg: #FBEFF5;
+  --head: "Comfortaa", "Trebuchet MS", sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  padding-block: 0 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+a { color: #A04A66; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* Мягкие цветные пятна на фоне. Они медленно плавают и не мешают тексту */
+.blobs { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.blob { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(48px); opacity: 0.7; animation: float 22s ease-in-out infinite; }
+.blob.b1 { background: var(--peach); top: -80px; left: -100px; }
+.blob.b2 { background: var(--mint); top: 38%; right: -140px; animation-delay: -7s; }
+.blob.b3 { background: var(--lilac); bottom: -100px; left: 10%; animation-delay: -13s; }
+@keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(30px, -40px); } }
+
+/* Пустой промежуток между блоками */
+.gap { height: clamp(32px, 7vh, 72px); }
+
+/* Шапка */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px; flex-wrap: wrap; }
+.wordmark { font-family: var(--head); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; color: var(--ink); text-decoration: none; }
+.pill { font-family: var(--head); font-weight: 500; font-size: 13px; color: var(--ink); text-decoration: none; background: var(--card); border: 2px solid var(--line); padding: 8px 16px; border-radius: 999px; transition: background 0.2s, transform 0.2s; }
+.pill:hover { background: var(--butter); transform: translateY(-1px); }
+
+/* Заголовок и описание */
+h1 { font-family: var(--head); font-weight: 700; font-size: clamp(30px, 8.5vw, 50px); line-height: 1.1; margin: 0 0 12px; }
+h2 { font-family: var(--head); font-weight: 700; font-size: 22px; margin: 0 0 14px; }
+.lead { font-size: 19px; color: var(--muted); margin: 0; }
+
+/* Рамка под фото кафе. Когда будет настоящее фото, внутрь кладётся &lt;img&gt; */
+.photo { margin-top: 24px; aspect-ratio: 16 / 10; max-width: 100%; border-radius: 28px; overflow: hidden; border: 3px solid #fff; box-shadow: 0 18px 40px -24px rgba(67, 48, 63, 0.5); }
+.photo svg, .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Карточка с адресом */
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 24px; padding: 22px; }
+.card.mint { background: #E7F5EE; border-color: #CFE6DA; }
+.addr-label { display: flex; align-items: center; gap: 10px; font-family: var(--head); font-weight: 700; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.addr { font-size: 20px; font-weight: 600; margin: 0 0 16px; }
+
+/* Кнопка */
+.btn { display: inline-block; font-family: var(--head); font-weight: 700; font-size: 15px; padding: 12px 22px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px var(--accent); }
+.note { margin: 12px 0 0; min-height: 1.4em; color: var(--muted); font-size: 15px; }
+
+/* Вопросы: ответы раскрываются плавно (трюк с grid-template-rows от 0fr до 1fr) */
+.faq { display: flex; flex-direction: column; gap: 12px; }
+.faq-item { border: 2px solid var(--line); border-radius: 22px; background: var(--card); transition: box-shadow 0.3s, border-color 0.3s; }
+.faq-item:nth-child(1) { background: #FFEEE5; }
+.faq-item:nth-child(2) { background: #E7F5EE; }
+.faq-item:nth-child(3) { background: #EEE8FA; }
+.faq-item.open { border-color: var(--accent); box-shadow: 0 12px 28px -18px var(--accent); }
+.faq-q { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 20px; cursor: pointer; font-family: var(--head); font-weight: 700; font-size: 17px; border-radius: 22px; }
+.faq-q:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.faq-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #fff; position: relative; transition: transform 0.35s ease, background 0.25s; }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 3px; border-radius: 2px; background: var(--accent); transform: translate(-50%, -50%); transition: background 0.25s; }
+.faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.faq-item.open .faq-icon { transform: rotate(135deg); background: var(--accent); }
+.faq-item.open .faq-icon::before, .faq-item.open .faq-icon::after { background: #fff; }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s ease; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a &gt; div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility 0.35s; }
+.faq-item.open .faq-a &gt; div { visibility: visible; }
+.faq-body { padding: 0 20px 20px; color: var(--muted); }
+.faq-body p { margin: 0 0 10px; }
+.faq-body p:last-child { margin: 0; }
+.prices { list-style: none; margin: 0; padding: 0; }
+.prices li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 2px solid rgba(67, 48, 63, 0.08); color: var(--ink); }
+.prices li:first-child { border-top: 0; }
+.prices b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Страница с кодом */
+.code-box { background: var(--code-bg); color: var(--code-fg); border-radius: 18px; padding: 18px; overflow: auto; max-height: 70vh; margin: 16px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre; tab-size: 2; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+footer { color: var(--muted); font-size: 14px; }
+
+/* Анимации работают всегда, даже если на телефоне включено «уменьшить движение» */
+&lt;/style&gt;
+
+&lt;!-- ЧАСТЬ 2. ФОН: три цветных пятна позади страницы --&gt;
+&lt;div class="blobs" aria-hidden="true"&gt;&lt;div class="blob b1"&gt;&lt;/div&gt;&lt;div class="blob b2"&gt;&lt;/div&gt;&lt;div class="blob b3"&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;!-- ЧАСТЬ 3. СТРУКТУРА СТРАНИЦЫ (HTML): всё, что видит человек --&gt;
+&lt;div class="wrap"&gt;
+
+  &lt;!-- Главная --&gt;
+  &lt;div id="view-main"&gt;
+    &lt;header class="top"&gt;
+      &lt;a class="wordmark" href="#home"&gt;NEXORA COFFEE&lt;/a&gt;
+      &lt;a class="pill" href="#code"&gt;Код сайта&lt;/a&gt;
+    &lt;/header&gt;
+
+    &lt;section&gt;
+      &lt;h1&gt;NEXORA COFFEE&lt;/h1&gt;
+      &lt;p class="lead"&gt;Уютное кафе на окраине города.&lt;/p&gt;
+
+      &lt;!-- Иллюстрация кафе, нарисованная кодом (SVG). Чтобы поставить настоящее фото, замените всё внутри
+           блока на: &lt;img src="photo.jpg" alt="Фото кафе"&gt;  и положите photo.jpg рядом с этим файлом. --&gt;
+      &lt;div class="photo" id="photo"&gt;
+          &lt;svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Иллюстрация: уютное кафе NEXORA COFFEE с полосатым навесом и столиками на улице"&gt;
+          &lt;defs&gt;&lt;linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"&gt;&lt;stop offset="0" stop-color="#FFD9C7"/&gt;&lt;stop offset="1" stop-color="#E9DDF7"/&gt;&lt;/linearGradient&gt;&lt;linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"&gt;&lt;stop offset="0" stop-color="#FFF3C9"/&gt;&lt;stop offset="1" stop-color="#FFD9B0"/&gt;&lt;/linearGradient&gt;&lt;/defs&gt;
+          &lt;rect width="640" height="400" fill="url(#sky)"/&gt;
+          &lt;circle cx="548" cy="64" r="34" fill="#FFF0BF"/&gt;
+          &lt;g fill="#fff" opacity=".85"&gt;&lt;ellipse cx="96" cy="66" rx="46" ry="13"/&gt;&lt;ellipse cx="124" cy="55" rx="28" ry="13"/&gt;&lt;ellipse cx="400" cy="44" rx="40" ry="11"/&gt;&lt;ellipse cx="424" cy="35" rx="22" ry="10"/&gt;&lt;/g&gt;
+          &lt;ellipse cx="50" cy="332" rx="130" ry="62" fill="#CFEBDD"/&gt;&lt;ellipse cx="610" cy="336" rx="140" ry="66" fill="#BFE2D0"/&gt;
+          &lt;rect y="338" width="640" height="62" fill="#EADFF2"/&gt;&lt;rect y="338" width="640" height="7" fill="#DCCBE6"/&gt;
+          &lt;rect x="110" y="112" width="420" height="228" rx="6" fill="#FFF6EE"/&gt;
+          &lt;rect x="104" y="100" width="432" height="18" rx="6" fill="#F6CAD6"/&gt;
+          &lt;path d="M118 130 Q320 160 522 130" fill="none" stroke="#C9B4D1" stroke-width="1.5"/&gt;
+          &lt;circle cx="122.0" cy="135.6" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="122.0" cy="135.6" r="3.6" fill="#FFE08A"/&gt;
+          &lt;circle cx="152.5" cy="139.7" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="152.5" cy="139.7" r="3.6" fill="#FFC9B3"/&gt;
+          &lt;circle cx="183.0" cy="143.1" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="183.0" cy="143.1" r="3.6" fill="#FFE08A"/&gt;
+          &lt;circle cx="213.5" cy="145.8" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="213.5" cy="145.8" r="3.6" fill="#FFC9B3"/&gt;
+          &lt;circle cx="244.0" cy="147.9" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="244.0" cy="147.9" r="3.6" fill="#FFE08A"/&gt;
+          &lt;circle cx="274.5" cy="149.2" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="274.5" cy="149.2" r="3.6" fill="#FFC9B3"/&gt;
+          &lt;circle cx="305.0" cy="149.9" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="305.0" cy="149.9" r="3.6" fill="#FFE08A"/&gt;
+          &lt;circle cx="335.5" cy="149.9" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="335.5" cy="149.9" r="3.6" fill="#FFC9B3"/&gt;
+          &lt;circle cx="366.0" cy="149.2" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="366.0" cy="149.2" r="3.6" fill="#FFE08A"/&gt;
+          &lt;circle cx="396.5" cy="147.8" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="396.5" cy="147.8" r="3.6" fill="#FFC9B3"/&gt;
+          &lt;circle cx="427.0" cy="145.8" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="427.0" cy="145.8" r="3.6" fill="#FFE08A"/&gt;
+          &lt;circle cx="457.5" cy="143.0" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="457.5" cy="143.0" r="3.6" fill="#FFC9B3"/&gt;
+          &lt;circle cx="488.0" cy="139.6" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="488.0" cy="139.6" r="3.6" fill="#FFE08A"/&gt;
+          &lt;circle cx="518.5" cy="135.5" r="9" fill="#FFF0BF" opacity=".35"/&gt;&lt;circle cx="518.5" cy="135.5" r="3.6" fill="#FFC9B3"/&gt;
+          &lt;rect x="212" y="148" width="216" height="38" rx="19" fill="#43303F"/&gt;
+          &lt;text x="320" y="173" text-anchor="middle" font-family="Comfortaa, Trebuchet MS, sans-serif" font-weight="700" font-size="18" letter-spacing="2" fill="#FFF0BF"&gt;NEXORA COFFEE&lt;/text&gt;
+          &lt;rect x="128" y="196" width="38" height="24" fill="#F6CAD6"/&gt;&lt;circle cx="147" cy="220" r="19" fill="#F6CAD6"/&gt;
+          &lt;rect x="166" y="196" width="38" height="24" fill="#FFFFFF"/&gt;&lt;circle cx="185" cy="220" r="19" fill="#FFFFFF"/&gt;
+          &lt;rect x="204" y="196" width="38" height="24" fill="#F6CAD6"/&gt;&lt;circle cx="223" cy="220" r="19" fill="#F6CAD6"/&gt;
+          &lt;rect x="242" y="196" width="38" height="24" fill="#FFFFFF"/&gt;&lt;circle cx="261" cy="220" r="19" fill="#FFFFFF"/&gt;
+          &lt;rect x="280" y="196" width="38" height="24" fill="#F6CAD6"/&gt;&lt;circle cx="299" cy="220" r="19" fill="#F6CAD6"/&gt;
+          &lt;rect x="318" y="196" width="38" height="24" fill="#FFFFFF"/&gt;&lt;circle cx="337" cy="220" r="19" fill="#FFFFFF"/&gt;
+          &lt;rect x="356" y="196" width="38" height="24" fill="#F6CAD6"/&gt;&lt;circle cx="375" cy="220" r="19" fill="#F6CAD6"/&gt;
+          &lt;rect x="394" y="196" width="38" height="24" fill="#FFFFFF"/&gt;&lt;circle cx="413" cy="220" r="19" fill="#FFFFFF"/&gt;
+          &lt;rect x="432" y="196" width="38" height="24" fill="#F6CAD6"/&gt;&lt;circle cx="451" cy="220" r="19" fill="#F6CAD6"/&gt;
+          &lt;rect x="470" y="196" width="38" height="24" fill="#FFFFFF"/&gt;&lt;circle cx="489" cy="220" r="19" fill="#FFFFFF"/&gt;
+          &lt;rect x="128" y="192" width="380" height="6" rx="3" fill="#E8A9BC"/&gt;
+          &lt;rect x="140" y="246" width="176" height="84" rx="10" fill="url(#glow)"/&gt;
+          &lt;g stroke="#fff" stroke-width="6" fill="none"&gt;&lt;rect x="140" y="246" width="176" height="84" rx="10"/&gt;&lt;path d="M228 246V330"/&gt;&lt;/g&gt;
+          &lt;rect x="150" y="296" width="70" height="5" rx="2.5" fill="#E8B896"/&gt;&lt;rect x="236" y="296" width="70" height="5" rx="2.5" fill="#E8B896"/&gt;
+          &lt;rect x="158" y="283" width="13" height="13" rx="3" fill="#fff"/&gt;
+          &lt;rect x="176" y="283" width="13" height="13" rx="3" fill="#F6CAD6"/&gt;
+          &lt;rect x="194" y="283" width="13" height="13" rx="3" fill="#CFEBDD"/&gt;
+          &lt;rect x="246" y="283" width="13" height="13" rx="3" fill="#E2D9F6"/&gt;
+          &lt;rect x="266" y="283" width="13" height="13" rx="3" fill="#fff"/&gt;
+          &lt;rect x="286" y="283" width="13" height="13" rx="3" fill="#F6CAD6"/&gt;
+          &lt;path d="M190 246V260M270 246V258" stroke="#C9A38A" stroke-width="2"/&gt;&lt;path d="M178 272a12 12 0 0 1 24 0z" fill="#F6CAD6"/&gt;&lt;path d="M258 270a12 12 0 0 1 24 0z" fill="#E2D9F6"/&gt;
+          &lt;rect x="346" y="236" width="76" height="104" rx="10" fill="#CFEBDD"/&gt;
+          &lt;circle cx="384" cy="266" r="17" fill="url(#glow)" stroke="#fff" stroke-width="5"/&gt;
+          &lt;rect x="356" y="292" width="56" height="40" rx="6" fill="#BFE2D0"/&gt;&lt;circle cx="410" cy="300" r="4" fill="#E8B896"/&gt;
+          &lt;rect x="364" y="226" width="40" height="14" rx="7" fill="#FFF0BF"/&gt;&lt;text x="384" y="237" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="700" font-size="9" fill="#7B6677"&gt;OPEN&lt;/text&gt;
+          &lt;rect x="440" y="246" width="72" height="84" rx="10" fill="url(#glow)"/&gt;&lt;g stroke="#fff" stroke-width="6" fill="none"&gt;&lt;rect x="440" y="246" width="72" height="84" rx="10"/&gt;&lt;/g&gt;
+          &lt;path d="M458 330V300a18 18 0 0 1 36 0V330z" fill="#E9F6EE"/&gt;&lt;path d="M476 300c-10-10-6-22 0-26 6 4 10 16 0 26z" fill="#9FD3B8"/&gt;
+          &lt;rect x="322" y="316" width="20" height="24" rx="4" fill="#F6CAD6"/&gt;&lt;ellipse cx="332" cy="306" rx="14" ry="12" fill="#9FD3B8"/&gt;&lt;ellipse cx="326" cy="300" rx="8" ry="10" fill="#B7E0CB"/&gt;
+          &lt;rect x="436" y="316" width="20" height="24" rx="4" fill="#F6CAD6"/&gt;&lt;ellipse cx="446" cy="306" rx="14" ry="12" fill="#9FD3B8"/&gt;&lt;ellipse cx="440" cy="300" rx="8" ry="10" fill="#B7E0CB"/&gt;
+          &lt;ellipse cx="160" cy="364" rx="34" ry="7" fill="#fff" stroke="#E6D7E8" stroke-width="2"/&gt;
+          &lt;rect x="158" y="364" width="4" height="26" fill="#C9B4D1"/&gt;&lt;ellipse cx="160" cy="392" rx="14" ry="3" fill="#C9B4D1"/&gt;
+          &lt;rect x="151" y="348" width="14" height="14" rx="3" fill="#F6CAD6"/&gt;&lt;path d="M165 352a5 5 0 0 1 0 8" fill="none" stroke="#F6CAD6" stroke-width="3"/&gt;
+          &lt;path d="M156 344c-3-5 3-6 0-11M161 344c-3-5 3-6 0-11" fill="none" stroke="#C9B4D1" stroke-width="2" stroke-linecap="round" opacity=".8"/&gt;
+          &lt;rect x="99" y="352" width="22" height="9" rx="4" fill="#E2D9F6"/&gt;&lt;rect x="101" y="361" width="3" height="26" fill="#B9A6C6"/&gt;&lt;rect x="116" y="361" width="3" height="26" fill="#B9A6C6"/&gt;&lt;rect x="99" y="330" width="6" height="26" rx="3" fill="#E2D9F6"/&gt;
+          &lt;rect x="199" y="352" width="22" height="9" rx="4" fill="#E2D9F6"/&gt;&lt;rect x="201" y="361" width="3" height="26" fill="#B9A6C6"/&gt;&lt;rect x="216" y="361" width="3" height="26" fill="#B9A6C6"/&gt;&lt;rect x="215" y="330" width="6" height="26" rx="3" fill="#E2D9F6"/&gt;
+          &lt;ellipse cx="480" cy="364" rx="34" ry="7" fill="#fff" stroke="#E6D7E8" stroke-width="2"/&gt;
+          &lt;rect x="478" y="364" width="4" height="26" fill="#C9B4D1"/&gt;&lt;ellipse cx="480" cy="392" rx="14" ry="3" fill="#C9B4D1"/&gt;
+          &lt;rect x="471" y="348" width="14" height="14" rx="3" fill="#F6CAD6"/&gt;&lt;path d="M485 352a5 5 0 0 1 0 8" fill="none" stroke="#F6CAD6" stroke-width="3"/&gt;
+          &lt;path d="M476 344c-3-5 3-6 0-11M481 344c-3-5 3-6 0-11" fill="none" stroke="#C9B4D1" stroke-width="2" stroke-linecap="round" opacity=".8"/&gt;
+          &lt;rect x="419" y="352" width="22" height="9" rx="4" fill="#E2D9F6"/&gt;&lt;rect x="421" y="361" width="3" height="26" fill="#B9A6C6"/&gt;&lt;rect x="436" y="361" width="3" height="26" fill="#B9A6C6"/&gt;&lt;rect x="419" y="330" width="6" height="26" rx="3" fill="#E2D9F6"/&gt;
+          &lt;rect x="519" y="352" width="22" height="9" rx="4" fill="#E2D9F6"/&gt;&lt;rect x="521" y="361" width="3" height="26" fill="#B9A6C6"/&gt;&lt;rect x="536" y="361" width="3" height="26" fill="#B9A6C6"/&gt;&lt;rect x="535" y="330" width="6" height="26" rx="3" fill="#E2D9F6"/&gt;
+          &lt;/svg&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;div class="gap"&gt;&lt;/div&gt;
+
+    &lt;section class="card mint"&gt;
+      &lt;p class="addr-label"&gt;
+        &lt;svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"&gt;&lt;path d="M10 1.5a6.5 6.5 0 0 0-6.5 6.5c0 4.6 6.5 10.5 6.5 10.5S16.5 12.600 16.500 8A6.500 6.500 0 0 0 10 1.500z" fill="#B45873"/&gt;&lt;circle cx="10" cy="8" r="2.4" fill="#fff"/&gt;&lt;/svg&gt;
+        Адрес
+      &lt;/p&gt;
+      &lt;p class="addr" id="addr"&gt;г. Отовка, ул. Зюзино, д. 52&lt;/p&gt;
+      &lt;button class="btn" type="button" id="copy-addr"&gt;Скопировать адрес&lt;/button&gt;
+      &lt;p class="note" id="copy-status" aria-live="polite"&gt;&lt;/p&gt;
+    &lt;/section&gt;
+
+    &lt;div class="gap"&gt;&lt;/div&gt;
+
+    &lt;section&gt;
+      &lt;h2&gt;Вопросы&lt;/h2&gt;
+      &lt;div class="faq" id="faq"&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a1" id="q1"&gt;
+            Чем занимаемся?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a1" role="region" aria-labelledby="q1"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;p&gt;Мы создаём сайты на заказ: сайты на тему игр, реклама заведений, вики и кастомная тема по договорённости.&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a2" id="q2"&gt;
+            Какая цена?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a2" role="region" aria-labelledby="q2"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;ul class="prices"&gt;
+                &lt;li&gt;&lt;span&gt;Сайт на тему игр&lt;/span&gt;&lt;b&gt;200 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Реклама заведений&lt;/span&gt;&lt;b&gt;250 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Вики&lt;/span&gt;&lt;b&gt;200 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Кастомная тема&lt;/span&gt;&lt;b&gt;по договорённости&lt;/b&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+              &lt;p style="margin-top:12px"&gt;Цена указана за одну страницу. Количество правок и сложные анимации обсуждаем до начала работы.&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a3" id="q3"&gt;
+            Это не обман или вирус?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a3" role="region" aria-labelledby="q3"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;p&gt;Код сайта открыт. Вы можете сами убедиться, что на нём нет ничего опасного.&lt;/p&gt;
+              &lt;p&gt;&lt;a href="#code"&gt;Посмотреть код сайта&lt;/a&gt;&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;div class="gap"&gt;&lt;/div&gt;
+    &lt;footer&gt;NEXORA COFFEE · пример оформления для заведения&lt;/footer&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Страница с кодом (только чтение) --&gt;
+  &lt;div id="view-code" hidden&gt;
+    &lt;header class="top"&gt;
+      &lt;a class="wordmark" href="#home"&gt;NEXORA COFFEE&lt;/a&gt;
+      &lt;a class="pill" href="#home"&gt;← На главную&lt;/a&gt;
+    &lt;/header&gt;
+    &lt;section class="card"&gt;
+      &lt;h2&gt;Код сайта&lt;/h2&gt;
+      &lt;p class="lead" style="font-size:16px"&gt;Весь код главной страницы. Блок с самим кодом в этом списке пропущен, чтобы не получилась бесконечная вставка.&lt;/p&gt;
+      &lt;div class="actions"&gt;
+        &lt;button class="btn" type="button" id="copy-src"&gt;Скопировать код&lt;/button&gt;
+        &lt;span class="note" id="copy-src-status" style="margin:0" aria-live="polite"&gt;&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+    &lt;pre class="code-box" id="src" tabindex="0"&gt;(этот блок пропущен)&lt;/pre&gt;
+  &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+/* ЧАСТЬ 4. ОЖИВЛЕНИЕ (JavaScript) */
+
+/* 4.1. Переход между главной и страницей кода по адресу страницы (#code) */
+var viewMain = document.getElementById('view-main');
+var viewCode = document.getElementById('view-code');
+function route() {
+  var isCode = location.hash === '#code';
+  viewMain.hidden = isCode;
+  viewCode.hidden = !isCode;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+
+/* 4.2. Вопросы: клик открывает ответ, остальные закрываются */
+var items = document.querySelectorAll('.faq-item');
+items.forEach(function (item) {
+  var btn = item.querySelector('.faq-q');
+  btn.addEventListener('click', function () {
+    var willOpen = !item.classList.contains('open');
+    items.forEach(function (other) {
+      other.classList.remove('open');
+      other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+/* 4.3. Копирование. Если браузер не даёт доступ к буферу, просто выделяем текст */
+function copyText(text, fallbackEl, statusEl) {
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(fallbackEl);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    statusEl.textContent = 'Текст выделен. Скопируйте его через меню телефона или Ctrl+C.';
+  }
+  try {
+    navigator.clipboard.writeText(text).then(function () {
+      statusEl.textContent = 'Скопировано.';
+    }, fallback);
+  } catch (err) { fallback(); }
+}
+document.getElementById('copy-addr').addEventListener('click', function () {
+  var el = document.getElementById('addr');
+  copyText(el.textContent, el, document.getElementById('copy-status'));
+});
+var srcEl = document.getElementById('src');
+document.getElementById('copy-src').addEventListener('click', function () {
+  copyText(srcEl.textContent, srcEl, document.getElementById('copy-src-status'));
+});
+&lt;/script&gt;
+</pre>
+  </div>
+
+</div>
+
+<script>
+/* ЧАСТЬ 4. ОЖИВЛЕНИЕ (JavaScript) */
+
+/* 4.1. Переход между главной и страницей кода по адресу страницы (#code) */
+var viewMain = document.getElementById('view-main');
+var viewCode = document.getElementById('view-code');
+function route() {
+  var isCode = location.hash === '#code';
+  viewMain.hidden = isCode;
+  viewCode.hidden = !isCode;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+
+/* 4.2. Вопросы: клик открывает ответ, остальные закрываются */
+var items = document.querySelectorAll('.faq-item');
+items.forEach(function (item) {
+  var btn = item.querySelector('.faq-q');
+  btn.addEventListener('click', function () {
+    var willOpen = !item.classList.contains('open');
+    items.forEach(function (other) {
+      other.classList.remove('open');
+      other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+/* 4.3. Копирование. Если браузер не даёт доступ к буферу, просто выделяем текст */
+function copyText(text, fallbackEl, statusEl) {
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(fallbackEl);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    statusEl.textContent = 'Текст выделен. Скопируйте его через меню телефона или Ctrl+C.';
+  }
+  try {
+    navigator.clipboard.writeText(text).then(function () {
+      statusEl.textContent = 'Скопировано.';
+    }, fallback);
+  } catch (err) { fallback(); }
+}
+document.getElementById('copy-addr').addEventListener('click', function () {
+  var el = document.getElementById('addr');
+  copyText(el.textContent, el, document.getElementById('copy-status'));
+});
+var srcEl = document.getElementById('src');
+document.getElementById('copy-src').addEventListener('click', function () {
+  copyText(srcEl.textContent, srcEl, document.getElementById('copy-src-status'));
+});
+</script>
+
+</body>
+</html>

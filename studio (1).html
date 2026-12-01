@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}</style>
+</head>
+<body>
+<title>NEXORA STUDIO CANNON</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Макет: одна колонка по центру. Сверху шапка, потом логотип и заголовок, ниже вопросы-аккордеон, внизу форма. */
+:root {
+  --bg: #120A24;
+  --surface: rgba(33, 19, 64, 0.86);
+  --ink: #F1EBFF;
+  --muted: #B8AADB;
+  --line: #3F2A70;
+  --accent: #B58CFF;
+  --accent-ink: #170B2E;
+  --code-bg: #0B0618;
+  --code-fg: #DCD2F7;
+  color-scheme: dark;
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+/* Сайт всегда тёмно-фиолетовый, поэтому светлой темы здесь нет. */
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 0 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+/* Анимированный фон: холст на весь экран позади всего содержимого */
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Шапка */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px; flex-wrap: wrap; }
+.wordmark { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.08em; font-size: 14px; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.top nav { display: flex; gap: 8px; }
+.pill { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 999px; transition: border-color .2s, transform .2s; }
+.pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+/* Первый экран */
+.hero { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 24px; align-items: center; padding-block: 28px 36px; }
+.logo-slot { width: 148px; aspect-ratio: 1; max-width: 100%; border: 2px dashed var(--accent); border-radius: 18px; display: grid; place-items: center; text-align: center; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); background: var(--surface); padding: 12px; }
+.logo-slot img { max-width: 100%; display: block; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 6vw, 44px); line-height: 1.08; letter-spacing: -0.01em; margin: 0 0 12px; text-wrap: balance; }
+.lead { margin: 0; color: var(--muted); max-width: 46ch; }
+
+/* Вопросы */
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 22px; margin: 0 0 14px; }
+.faq { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; transition: border-color .25s, box-shadow .25s; }
+.faq-item.open { border-color: var(--accent); box-shadow: 0 8px 24px -14px var(--accent); }
+.faq-q { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 18px; cursor: pointer; font-family: var(--font-display); font-weight: 500; font-size: 18px; border-radius: 14px; }
+.faq-q:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.faq-icon { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); position: relative; transition: transform .35s ease, background .25s, border-color .25s; }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 2px; background: var(--ink); transform: translate(-50%, -50%); transition: background .25s; }
+.faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.faq-item.open .faq-icon { transform: rotate(135deg); background: var(--accent); border-color: var(--accent); }
+.faq-item.open .faq-icon::before, .faq-item.open .faq-icon::after { background: var(--accent-ink); }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .35s; }
+.faq-item.open .faq-a > div { visibility: visible; }
+.faq-body { padding: 0 18px 18px; color: var(--muted); }
+.faq-body p { margin: 0 0 10px; }
+.faq-body p:last-child { margin: 0; }
+.prices { list-style: none; margin: 0; padding: 0; }
+.prices li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink); }
+.prices li:first-child { border-top: 0; }
+.prices b { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Кнопки */
+.btn { display: inline-block; font-family: var(--font-display); font-weight: 500; font-size: 16px; padding: 13px 22px; border-radius: 12px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -12px var(--accent); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* Форма вопроса */
+.ask { margin-top: 28px; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease; }
+.ask.open { grid-template-rows: 1fr; }
+.ask > div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .4s; }
+.ask.open > div { visibility: visible; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 4px; }
+label { display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+textarea, input[type="text"] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+textarea { min-height: 120px; resize: vertical; }
+.field { margin-bottom: 16px; }
+.note { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+.error { color: #FF8FA8; font-size: 14px; margin: 0 0 12px; }
+.mail { font-family: var(--font-mono); font-size: 15px; word-break: break-all; background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; user-select: all; }
+
+/* Блок «Наши работы»: сетка карточек. Колонки сами подстраиваются под ширину экрана */
+.works { margin-bottom: 44px; }
+.works-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.work { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: transform .25s, border-color .25s; }
+.work:hover { transform: translateY(-3px); border-color: var(--accent); }
+.work-thumb { aspect-ratio: 2 / 1; }
+.work-body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 14px 16px 16px; }
+.work-kind { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.work h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+.work p { margin: 0; flex: 1; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.work .btn { text-align: center; padding: 10px 14px; font-size: 14px; }
+.work .here { text-align: center; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; padding: 11px 14px; }
+/* Превью-картинки карточек нарисованы градиентами, фото не нужны */
+.thumb-games { background: radial-gradient(circle at 50% 120%, rgba(91, 214, 255, 0.7), transparent 60%), linear-gradient(90deg, transparent 36%, rgba(166, 123, 255, 0.6) 42%, #8FE6FF 50%, rgba(166, 123, 255, 0.6) 58%, transparent 64%), #0B0618; }
+.thumb-coffee { background: radial-gradient(circle at 78% 30%, #FFF0BF 0 14%, transparent 15%), radial-gradient(circle at 20% 90%, #CFEBDD 0 30%, transparent 31%), linear-gradient(135deg, #FFD9C7, #E2D9F6); }
+.thumb-studio { background: radial-gradient(ellipse at 30% 110%, rgba(181, 140, 255, 0.6), transparent 60%), radial-gradient(ellipse at 80% 100%, rgba(106, 58, 196, 0.7), transparent 55%), #120A24; }
+
+/* Страница с кодом */
+.code-head { padding-block: 18px 8px; }
+.code-box { background: var(--code-bg); color: var(--code-fg); border-radius: 14px; padding: 18px; overflow-x: auto; max-height: 70vh; overflow-y: auto; margin: 16px 0 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; white-space: pre; tab-size: 2; }
+.readonly { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 10px; margin-bottom: 12px; }
+
+footer { margin-top: 48px; color: var(--muted); font-size: 13px; font-family: var(--font-mono); letter-spacing: 0.04em; }
+
+@media (max-width: 520px) {
+  .hero { grid-template-columns: 1fr; }
+  .logo-slot { width: 120px; }
+}
+/* Анимации работают всегда, даже если на телефоне включено «уменьшить движение» */
+</style>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<div class="wrap">
+
+  <!-- ===== ГЛАВНАЯ СТРАНИЦА ===== -->
+  <div id="view-main">
+    <header class="top">
+      <a class="wordmark" href="#home">Nexora Studio Cannon</a>
+      <nav>
+        <a class="pill" href="#code">Код сайта</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <!-- Сюда вставьте логотип: замените текст внутри на <img src="..." alt="Логотип NEXORA STUDIO CANNON"> -->
+      <div class="logo-slot" id="logo">Здесь будет логотип</div>
+      <div>
+        <p class="eyebrow">Сайты на заказ</p>
+        <h1>NEXORA STUDIO CANNON</h1>
+        <p class="lead">Делаем сайты про игры, рекламу заведений, вики и свои темы по договорённости.</p>
+      </div>
+    </section>
+
+    <!-- Наши работы: три карточки с демонстрационными сайтами.
+         href — ссылка на опубликованную страницу. data-local — запасной адрес для компьютера: если открыть файл
+         из папки, скрипт внизу заменит ссылку на соседний файл (games.html, coffee.html). -->
+    <section class="works" id="works">
+      <h2>Наши работы</h2>
+      <div class="works-grid">
+
+        <article class="work">
+          <div class="work-thumb thumb-games" aria-hidden="true"></div>
+          <div class="work-body">
+            <span class="work-kind">Игровой дизайн</span>
+            <h3>NEXORA GAMES</h3>
+            <p>Сайт сервера в стиле Minecraft: светящийся фон, пиксельный дракон, IP, правила и режимы.</p>
+            <a class="btn" href="https://claude.ai/artifact/Dnu7XbRqxQcNBrvMPey5Jv" data-local="games.html" target="_blank" rel="noopener">Открыть сайт</a>
+          </div>
+        </article>
+
+        <article class="work">
+          <div class="work-thumb thumb-coffee" aria-hidden="true"></div>
+          <div class="work-body">
+            <span class="work-kind">Реклама заведений</span>
+            <h3>NEXORA COFFEE</h3>
+            <p>Страница кафе в пастельных тонах: описание, фото, адрес и вопросы гостей.</p>
+            <a class="btn" href="https://claude.ai/artifact/3aP9x5pF3GnVtaaQgwVhkX" data-local="coffee.html" target="_blank" rel="noopener">Открыть сайт</a>
+          </div>
+        </article>
+
+        <article class="work">
+          <div class="work-thumb thumb-studio" aria-hidden="true"></div>
+          <div class="work-body">
+            <span class="work-kind">Студия и вики</span>
+            <h3>NEXORA STUDIO CANNON</h3>
+            <p>Страница студии с вопросами, формой заказа и открытым кодом. Вы сейчас на ней.</p>
+            <span class="here">Вы здесь</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section>
+      <h2>Вопросы</h2>
+      <div class="faq" id="faq">
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a1" id="q1">
+            Чем занимаемся?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a1" role="region" aria-labelledby="q1">
+            <div><div class="faq-body">
+              <p>Мы создаём сайты на заказ: сайты на тему игр, реклама заведений, вики и кастомная тема по договорённости.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a2" id="q2">
+            Какая цена?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a2" role="region" aria-labelledby="q2">
+            <div><div class="faq-body">
+              <ul class="prices">
+                <li><span>Сайт на тему игр</span><b>200 ₽</b></li>
+                <li><span>Реклама заведений</span><b>250 ₽</b></li>
+                <li><span>Вики</span><b>200 ₽</b></li>
+                <li><span>Кастомная тема</span><b>по договорённости</b></li>
+              </ul>
+              <p style="margin-top:12px">Цена указана за одну страницу. Количество правок и сложные анимации обсуждаем до начала работы.</p>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false" aria-controls="a3" id="q3">
+            Это не обман или вирус?
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq-a" id="a3" role="region" aria-labelledby="q3">
+            <div><div class="faq-body">
+              <p>Код сайта открыт. Вы можете сами убедиться, что на нём нет ничего опасного.</p>
+              <p><a href="#code">Посмотреть код сайта</a></p>
+            </div></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <a class="btn ghost" href="#code">Посмотреть код сайта</a>
+        <button class="btn" type="button" id="ask-toggle" aria-expanded="false" aria-controls="ask">Задать вопрос</button>
+      </div>
+      <p class="note" style="margin:12px 0 0">Вопрос предназначен для почты dustexdust@gmail.com</p>
+
+      <div class="ask" id="ask">
+        <div>
+          <form class="card" id="ask-form" novalidate>
+            <div class="field">
+              <label for="q">Ваш вопрос</label>
+              <textarea id="q" name="q" placeholder="Например: сколько займёт сайт для моего сервера?"></textarea>
+            </div>
+            <div class="field">
+              <label for="contact">Как с вами связаться (по желанию)</label>
+              <input type="text" id="contact" name="contact" placeholder="Ник в Discord, Telegram или почта">
+            </div>
+            <p class="note"><b>Куда уйдёт вопрос:</b> на почту dustexdust@gmail.com. Сайт сам письмо не отправляет. Нажмите кнопку ниже, вы получите готовый текст и отправите его из своей почты.</p>
+            <p class="error" id="ask-error" hidden>Напишите вопрос, чтобы мы поняли, что вам ответить.</p>
+            <button class="btn" type="submit">Подготовить письмо</button>
+          </form>
+
+          <div class="card" id="ask-result" hidden>
+            <p class="note">Страница сама не отправляет письма. Скопируйте текст и отправьте его на эту почту:</p>
+            <p class="mail" id="mail-addr">dustexdust@gmail.com</p>
+            <div class="field">
+              <label for="msg">Текст письма</label>
+              <textarea id="msg" readonly></textarea>
+            </div>
+            <div class="actions" style="margin-top:0">
+              <button class="btn" type="button" id="copy-msg">Скопировать текст</button>
+              <a class="btn ghost" id="mail-link" href="mailto:dustexdust@gmail.com">Открыть почту</a>
+            </div>
+            <p class="note" id="copy-status" style="margin:12px 0 0" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>NEXORA STUDIO CANNON · код сайта открыт</footer>
+  </div>
+
+  <!-- ===== СТРАНИЦА С КОДОМ (только чтение) ===== -->
+  <div id="view-code" hidden>
+    <header class="top">
+      <a class="wordmark" href="#home">Nexora Studio Cannon</a>
+      <nav><a class="pill" href="#home">← На главную</a></nav>
+    </header>
+    <div class="code-head">
+      <span class="readonly">Только чтение</span>
+      <h1 style="font-size:clamp(26px,5vw,36px)">Код сайта</h1>
+      <p class="lead">Это весь код главной страницы. Блок с самим кодом внизу в этом списке пропущен, чтобы не получилась бесконечная вставка.</p>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn ghost" type="button" id="copy-src">Скопировать код</button>
+      <span class="note" id="copy-src-status" style="margin:0;align-self:center" aria-live="polite"></span>
+    </div>
+    <pre class="code-box" id="src" tabindex="0">&lt;title&gt;NEXORA STUDIO CANNON&lt;/title&gt;
+&lt;meta name="claude:viewport-fit-sides" content="cover"&gt;
+&lt;link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@500;700&amp;display=swap"&gt;
+&lt;style&gt;
+/* Макет: одна колонка по центру. Сверху шапка, потом логотип и заголовок, ниже вопросы-аккордеон, внизу форма. */
+:root {
+  --bg: #120A24;
+  --surface: rgba(33, 19, 64, 0.86);
+  --ink: #F1EBFF;
+  --muted: #B8AADB;
+  --line: #3F2A70;
+  --accent: #B58CFF;
+  --accent-ink: #170B2E;
+  --code-bg: #0B0618;
+  --code-fg: #DCD2F7;
+  color-scheme: dark;
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+/* Сайт всегда тёмно-фиолетовый, поэтому светлой темы здесь нет. */
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 0 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+/* Анимированный фон: холст на весь экран позади всего содержимого */
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Шапка */
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 18px; flex-wrap: wrap; }
+.wordmark { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.08em; font-size: 14px; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.top nav { display: flex; gap: 8px; }
+.pill { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--surface); padding: 8px 12px; border-radius: 999px; transition: border-color .2s, transform .2s; }
+.pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+/* Первый экран */
+.hero { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 24px; align-items: center; padding-block: 28px 36px; }
+.logo-slot { width: 148px; aspect-ratio: 1; max-width: 100%; border: 2px dashed var(--accent); border-radius: 18px; display: grid; place-items: center; text-align: center; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); background: var(--surface); padding: 12px; }
+.logo-slot img { max-width: 100%; display: block; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 6vw, 44px); line-height: 1.08; letter-spacing: -0.01em; margin: 0 0 12px; text-wrap: balance; }
+.lead { margin: 0; color: var(--muted); max-width: 46ch; }
+
+/* Вопросы */
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 22px; margin: 0 0 14px; }
+.faq { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; transition: border-color .25s, box-shadow .25s; }
+.faq-item.open { border-color: var(--accent); box-shadow: 0 8px 24px -14px var(--accent); }
+.faq-q { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px 18px; cursor: pointer; font-family: var(--font-display); font-weight: 500; font-size: 18px; border-radius: 14px; }
+.faq-q:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.faq-icon { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); position: relative; transition: transform .35s ease, background .25s, border-color .25s; }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 2px; background: var(--ink); transform: translate(-50%, -50%); transition: background .25s; }
+.faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.faq-item.open .faq-icon { transform: rotate(135deg); background: var(--accent); border-color: var(--accent); }
+.faq-item.open .faq-icon::before, .faq-item.open .faq-icon::after { background: var(--accent-ink); }
+.faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.faq-item.open .faq-a { grid-template-rows: 1fr; }
+.faq-a &gt; div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .35s; }
+.faq-item.open .faq-a &gt; div { visibility: visible; }
+.faq-body { padding: 0 18px 18px; color: var(--muted); }
+.faq-body p { margin: 0 0 10px; }
+.faq-body p:last-child { margin: 0; }
+.prices { list-style: none; margin: 0; padding: 0; }
+.prices li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink); }
+.prices li:first-child { border-top: 0; }
+.prices b { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Кнопки */
+.btn { display: inline-block; font-family: var(--font-display); font-weight: 500; font-size: 16px; padding: 13px 22px; border-radius: 12px; border: 2px solid var(--accent); background: var(--accent); color: var(--accent-ink); cursor: pointer; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -12px var(--accent); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* Форма вопроса */
+.ask { margin-top: 28px; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s ease; }
+.ask.open { grid-template-rows: 1fr; }
+.ask &gt; div { overflow: hidden; min-height: 0; visibility: hidden; transition: visibility .4s; }
+.ask.open &gt; div { visibility: visible; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 4px; }
+label { display: block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+textarea, input[type="text"] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+textarea { min-height: 120px; resize: vertical; }
+.field { margin-bottom: 16px; }
+.note { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+.error { color: #FF8FA8; font-size: 14px; margin: 0 0 12px; }
+.mail { font-family: var(--font-mono); font-size: 15px; word-break: break-all; background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; user-select: all; }
+
+/* Блок «Наши работы»: сетка карточек. Колонки сами подстраиваются под ширину экрана */
+.works { margin-bottom: 44px; }
+.works-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.work { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: transform .25s, border-color .25s; }
+.work:hover { transform: translateY(-3px); border-color: var(--accent); }
+.work-thumb { aspect-ratio: 2 / 1; }
+.work-body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 14px 16px 16px; }
+.work-kind { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.work h3 { font-family: var(--font-display); font-size: 17px; margin: 0; }
+.work p { margin: 0; flex: 1; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.work .btn { text-align: center; padding: 10px 14px; font-size: 14px; }
+.work .here { text-align: center; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; padding: 11px 14px; }
+/* Превью-картинки карточек нарисованы градиентами, фото не нужны */
+.thumb-games { background: radial-gradient(circle at 50% 120%, rgba(91, 214, 255, 0.7), transparent 60%), linear-gradient(90deg, transparent 36%, rgba(166, 123, 255, 0.6) 42%, #8FE6FF 50%, rgba(166, 123, 255, 0.6) 58%, transparent 64%), #0B0618; }
+.thumb-coffee { background: radial-gradient(circle at 78% 30%, #FFF0BF 0 14%, transparent 15%), radial-gradient(circle at 20% 90%, #CFEBDD 0 30%, transparent 31%), linear-gradient(135deg, #FFD9C7, #E2D9F6); }
+.thumb-studio { background: radial-gradient(ellipse at 30% 110%, rgba(181, 140, 255, 0.6), transparent 60%), radial-gradient(ellipse at 80% 100%, rgba(106, 58, 196, 0.7), transparent 55%), #120A24; }
+
+/* Страница с кодом */
+.code-head { padding-block: 18px 8px; }
+.code-box { background: var(--code-bg); color: var(--code-fg); border-radius: 14px; padding: 18px; overflow-x: auto; max-height: 70vh; overflow-y: auto; margin: 16px 0 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; white-space: pre; tab-size: 2; }
+.readonly { display: inline-block; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 4px 10px; margin-bottom: 12px; }
+
+footer { margin-top: 48px; color: var(--muted); font-size: 13px; font-family: var(--font-mono); letter-spacing: 0.04em; }
+
+@media (max-width: 520px) {
+  .hero { grid-template-columns: 1fr; }
+  .logo-slot { width: 120px; }
+}
+/* Анимации работают всегда, даже если на телефоне включено «уменьшить движение» */
+&lt;/style&gt;
+
+&lt;canvas id="bg" aria-hidden="true"&gt;&lt;/canvas&gt;
+
+&lt;div class="wrap"&gt;
+
+  &lt;!-- ===== ГЛАВНАЯ СТРАНИЦА ===== --&gt;
+  &lt;div id="view-main"&gt;
+    &lt;header class="top"&gt;
+      &lt;a class="wordmark" href="#home"&gt;Nexora Studio Cannon&lt;/a&gt;
+      &lt;nav&gt;
+        &lt;a class="pill" href="#code"&gt;Код сайта&lt;/a&gt;
+      &lt;/nav&gt;
+    &lt;/header&gt;
+
+    &lt;section class="hero"&gt;
+      &lt;!-- Сюда вставьте логотип: замените текст внутри на &lt;img src="..." alt="Логотип NEXORA STUDIO CANNON"&gt; --&gt;
+      &lt;div class="logo-slot" id="logo"&gt;Здесь будет логотип&lt;/div&gt;
+      &lt;div&gt;
+        &lt;p class="eyebrow"&gt;Сайты на заказ&lt;/p&gt;
+        &lt;h1&gt;NEXORA STUDIO CANNON&lt;/h1&gt;
+        &lt;p class="lead"&gt;Делаем сайты про игры, рекламу заведений, вики и свои темы по договорённости.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;!-- Наши работы: три карточки с демонстрационными сайтами.
+         href — ссылка на опубликованную страницу. data-local — запасной адрес для компьютера: если открыть файл
+         из папки, скрипт внизу заменит ссылку на соседний файл (games.html, coffee.html). --&gt;
+    &lt;section class="works" id="works"&gt;
+      &lt;h2&gt;Наши работы&lt;/h2&gt;
+      &lt;div class="works-grid"&gt;
+
+        &lt;article class="work"&gt;
+          &lt;div class="work-thumb thumb-games" aria-hidden="true"&gt;&lt;/div&gt;
+          &lt;div class="work-body"&gt;
+            &lt;span class="work-kind"&gt;Игровой дизайн&lt;/span&gt;
+            &lt;h3&gt;NEXORA GAMES&lt;/h3&gt;
+            &lt;p&gt;Сайт сервера в стиле Minecraft: светящийся фон, пиксельный дракон, IP, правила и режимы.&lt;/p&gt;
+            &lt;a class="btn" href="https://claude.ai/artifact/Dnu7XbRqxQcNBrvMPey5Jv" data-local="games.html" target="_blank" rel="noopener"&gt;Открыть сайт&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/article&gt;
+
+        &lt;article class="work"&gt;
+          &lt;div class="work-thumb thumb-coffee" aria-hidden="true"&gt;&lt;/div&gt;
+          &lt;div class="work-body"&gt;
+            &lt;span class="work-kind"&gt;Реклама заведений&lt;/span&gt;
+            &lt;h3&gt;NEXORA COFFEE&lt;/h3&gt;
+            &lt;p&gt;Страница кафе в пастельных тонах: описание, фото, адрес и вопросы гостей.&lt;/p&gt;
+            &lt;a class="btn" href="https://claude.ai/artifact/3aP9x5pF3GnVtaaQgwVhkX" data-local="coffee.html" target="_blank" rel="noopener"&gt;Открыть сайт&lt;/a&gt;
+          &lt;/div&gt;
+        &lt;/article&gt;
+
+        &lt;article class="work"&gt;
+          &lt;div class="work-thumb thumb-studio" aria-hidden="true"&gt;&lt;/div&gt;
+          &lt;div class="work-body"&gt;
+            &lt;span class="work-kind"&gt;Студия и вики&lt;/span&gt;
+            &lt;h3&gt;NEXORA STUDIO CANNON&lt;/h3&gt;
+            &lt;p&gt;Страница студии с вопросами, формой заказа и открытым кодом. Вы сейчас на ней.&lt;/p&gt;
+            &lt;span class="here"&gt;Вы здесь&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/article&gt;
+
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section&gt;
+      &lt;h2&gt;Вопросы&lt;/h2&gt;
+      &lt;div class="faq" id="faq"&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a1" id="q1"&gt;
+            Чем занимаемся?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a1" role="region" aria-labelledby="q1"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;p&gt;Мы создаём сайты на заказ: сайты на тему игр, реклама заведений, вики и кастомная тема по договорённости.&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a2" id="q2"&gt;
+            Какая цена?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a2" role="region" aria-labelledby="q2"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;ul class="prices"&gt;
+                &lt;li&gt;&lt;span&gt;Сайт на тему игр&lt;/span&gt;&lt;b&gt;200 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Реклама заведений&lt;/span&gt;&lt;b&gt;250 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Вики&lt;/span&gt;&lt;b&gt;200 ₽&lt;/b&gt;&lt;/li&gt;
+                &lt;li&gt;&lt;span&gt;Кастомная тема&lt;/span&gt;&lt;b&gt;по договорённости&lt;/b&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+              &lt;p style="margin-top:12px"&gt;Цена указана за одну страницу. Количество правок и сложные анимации обсуждаем до начала работы.&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="faq-item"&gt;
+          &lt;button class="faq-q" type="button" aria-expanded="false" aria-controls="a3" id="q3"&gt;
+            Это не обман или вирус?
+            &lt;span class="faq-icon" aria-hidden="true"&gt;&lt;/span&gt;
+          &lt;/button&gt;
+          &lt;div class="faq-a" id="a3" role="region" aria-labelledby="q3"&gt;
+            &lt;div&gt;&lt;div class="faq-body"&gt;
+              &lt;p&gt;Код сайта открыт. Вы можете сами убедиться, что на нём нет ничего опасного.&lt;/p&gt;
+              &lt;p&gt;&lt;a href="#code"&gt;Посмотреть код сайта&lt;/a&gt;&lt;/p&gt;
+            &lt;/div&gt;&lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+      &lt;/div&gt;
+
+      &lt;div class="actions"&gt;
+        &lt;a class="btn ghost" href="#code"&gt;Посмотреть код сайта&lt;/a&gt;
+        &lt;button class="btn" type="button" id="ask-toggle" aria-expanded="false" aria-controls="ask"&gt;Задать вопрос&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;p class="note" style="margin:12px 0 0"&gt;Вопрос предназначен для почты dustexdust@gmail.com&lt;/p&gt;
+
+      &lt;div class="ask" id="ask"&gt;
+        &lt;div&gt;
+          &lt;form class="card" id="ask-form" novalidate&gt;
+            &lt;div class="field"&gt;
+              &lt;label for="q"&gt;Ваш вопрос&lt;/label&gt;
+              &lt;textarea id="q" name="q" placeholder="Например: сколько займёт сайт для моего сервера?"&gt;&lt;/textarea&gt;
+            &lt;/div&gt;
+            &lt;div class="field"&gt;
+              &lt;label for="contact"&gt;Как с вами связаться (по желанию)&lt;/label&gt;
+              &lt;input type="text" id="contact" name="contact" placeholder="Ник в Discord, Telegram или почта"&gt;
+            &lt;/div&gt;
+            &lt;p class="note"&gt;&lt;b&gt;Куда уйдёт вопрос:&lt;/b&gt; на почту dustexdust@gmail.com. Сайт сам письмо не отправляет. Нажмите кнопку ниже, вы получите готовый текст и отправите его из своей почты.&lt;/p&gt;
+            &lt;p class="error" id="ask-error" hidden&gt;Напишите вопрос, чтобы мы поняли, что вам ответить.&lt;/p&gt;
+            &lt;button class="btn" type="submit"&gt;Подготовить письмо&lt;/button&gt;
+          &lt;/form&gt;
+
+          &lt;div class="card" id="ask-result" hidden&gt;
+            &lt;p class="note"&gt;Страница сама не отправляет письма. Скопируйте текст и отправьте его на эту почту:&lt;/p&gt;
+            &lt;p class="mail" id="mail-addr"&gt;dustexdust@gmail.com&lt;/p&gt;
+            &lt;div class="field"&gt;
+              &lt;label for="msg"&gt;Текст письма&lt;/label&gt;
+              &lt;textarea id="msg" readonly&gt;&lt;/textarea&gt;
+            &lt;/div&gt;
+            &lt;div class="actions" style="margin-top:0"&gt;
+              &lt;button class="btn" type="button" id="copy-msg"&gt;Скопировать текст&lt;/button&gt;
+              &lt;a class="btn ghost" id="mail-link" href="mailto:dustexdust@gmail.com"&gt;Открыть почту&lt;/a&gt;
+            &lt;/div&gt;
+            &lt;p class="note" id="copy-status" style="margin:12px 0 0" aria-live="polite"&gt;&lt;/p&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;footer&gt;NEXORA STUDIO CANNON · код сайта открыт&lt;/footer&gt;
+  &lt;/div&gt;
+
+  &lt;!-- ===== СТРАНИЦА С КОДОМ (только чтение) ===== --&gt;
+  &lt;div id="view-code" hidden&gt;
+    &lt;header class="top"&gt;
+      &lt;a class="wordmark" href="#home"&gt;Nexora Studio Cannon&lt;/a&gt;
+      &lt;nav&gt;&lt;a class="pill" href="#home"&gt;← На главную&lt;/a&gt;&lt;/nav&gt;
+    &lt;/header&gt;
+    &lt;div class="code-head"&gt;
+      &lt;span class="readonly"&gt;Только чтение&lt;/span&gt;
+      &lt;h1 style="font-size:clamp(26px,5vw,36px)"&gt;Код сайта&lt;/h1&gt;
+      &lt;p class="lead"&gt;Это весь код главной страницы. Блок с самим кодом внизу в этом списке пропущен, чтобы не получилась бесконечная вставка.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="actions" style="margin-top:12px"&gt;
+      &lt;button class="btn ghost" type="button" id="copy-src"&gt;Скопировать код&lt;/button&gt;
+      &lt;span class="note" id="copy-src-status" style="margin:0;align-self:center" aria-live="polite"&gt;&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;pre class="code-box" id="src" tabindex="0"&gt;(этот блок пропущен)&lt;/pre&gt;
+  &lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;script&gt;
+/* Переключение между главной и страницей кода по адресу (#code) */
+var viewMain = document.getElementById('view-main');
+var viewCode = document.getElementById('view-code');
+function route() {
+  var isCode = location.hash === '#code';
+  viewMain.hidden = isCode;
+  viewCode.hidden = !isCode;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+
+/* Вопросы: клик открывает или закрывает ответ, остальные закрываются */
+var items = document.querySelectorAll('.faq-item');
+items.forEach(function (item) {
+  var btn = item.querySelector('.faq-q');
+  btn.addEventListener('click', function () {
+    var willOpen = !item.classList.contains('open');
+    items.forEach(function (other) {
+      other.classList.remove('open');
+      other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+/* Кнопка «Задать вопрос» раскрывает форму */
+var ask = document.getElementById('ask');
+var askToggle = document.getElementById('ask-toggle');
+askToggle.addEventListener('click', function () {
+  var open = ask.classList.toggle('open');
+  askToggle.setAttribute('aria-expanded', String(open));
+  if (open) {
+    setTimeout(function () { document.getElementById('q').focus(); }, 300);
+  }
+});
+
+/* Форма: собираем текст письма. Автоматической отправки нет, её нельзя сделать без сервера. */
+var form = document.getElementById('ask-form');
+var result = document.getElementById('ask-result');
+var msg = document.getElementById('msg');
+var errorEl = document.getElementById('ask-error');
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var question = document.getElementById('q').value.trim();
+  var contact = document.getElementById('contact').value.trim();
+  if (!question) { errorEl.hidden = false; return; }
+  errorEl.hidden = true;
+  var text = 'Вопрос для NEXORA STUDIO CANNON:\n\n' + question + (contact ? '\n\nСвязь со мной: ' + contact : '');
+  msg.value = text;
+  document.getElementById('mail-link').href =
+    'mailto:dustexdust@gmail.com?subject=' + encodeURIComponent('Вопрос для NEXORA STUDIO CANNON') +
+    '&amp;body=' + encodeURIComponent(text);
+  form.hidden = true;
+  result.hidden = false;
+});
+
+/* Копирование с запасным вариантом: выделить текст, если браузер не разрешает буфер */
+function copyText(text, fallbackEl, statusEl) {
+  function fallback() {
+    fallbackEl.focus();
+    if (fallbackEl.select) { fallbackEl.select(); }
+    else {
+      var r = document.createRange(); r.selectNodeContents(fallbackEl);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    statusEl.textContent = 'Текст выделен. Нажмите «Копировать» в меню телефона или Ctrl+C.';
+  }
+  try {
+    navigator.clipboard.writeText(text).then(function () {
+      statusEl.textContent = 'Скопировано.';
+    }, fallback);
+  } catch (err) { fallback(); }
+}
+document.getElementById('copy-msg').addEventListener('click', function () {
+  copyText(msg.value, msg, document.getElementById('copy-status'));
+});
+var srcEl = document.getElementById('src');
+document.getElementById('copy-src').addEventListener('click', function () {
+  copyText(srcEl.textContent, srcEl, document.getElementById('copy-src-status'));
+});
+
+/* Если файл открыт с компьютера из папки, карточки работ ведут на соседние файлы */
+if (location.protocol === 'file:') {
+  document.querySelectorAll('a[data-local]').forEach(function (a) { a.href = a.getAttribute('data-local'); });
+}
+
+/* Фон: волны и светящиеся капли. Рисуем на холсте (canvas) 60 раз в секунду. */
+(function () {
+  var canvas = document.getElementById('bg');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, drops = [];
+
+  /* Каждая волна: на какой высоте идёт (base), насколько высокая (amp), как быстро плывёт (speed), цвет */
+  var waves = [
+    { base: 0.42, amp: 60, len: 1.1, speed: 0.30, top: 'rgba(140, 84, 235, 0.55)', bottom: 'rgba(40, 18, 84, 0.05)' },
+    { base: 0.56, amp: 52, len: 1.5, speed: -0.38, top: 'rgba(104, 60, 205, 0.65)', bottom: 'rgba(30, 14, 66, 0.05)' },
+    { base: 0.70, amp: 42, len: 2.0, speed: 0.46, top: 'rgba(168, 110, 255, 0.45)', bottom: 'rgba(40, 18, 84, 0.10)' },
+    { base: 0.84, amp: 32, len: 2.6, speed: -0.55, top: 'rgba(66, 34, 140, 0.90)', bottom: 'rgba(20, 8, 46, 0.95)' }
+  ];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.max(14, Math.round(W / 30));
+    drops = [];
+    for (var i = 0; i &lt; count; i++) {
+      drops.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.5 + Math.random() * 3.2,
+        v: 6 + Math.random() * 14,
+        phase: Math.random() * 6.28,
+        cyan: Math.random() &lt; 0.4
+      });
+    }
+  }
+
+  function drawWave(w, i, t) {
+    var y0 = H * w.base;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (var x = 0; x &lt;= W; x += 6) {
+      var k = (x / W) * Math.PI * 2 * w.len;
+      var y = y0 + Math.sin(k + t * w.speed) * w.amp + Math.sin(k * 2.3 - t * w.speed * 1.4 + i) * (w.amp * 0.4);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, y0 - w.amp, 0, H);
+    g.addColorStop(0, w.top);
+    g.addColorStop(1, w.bottom);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  function drawDrop(d, t) {
+    var x = d.x + Math.sin(t * 0.6 + d.phase) * 10;
+    var color = d.cyan ? '91, 214, 255' : '181, 140, 255';
+    ctx.fillStyle = 'rgba(' + color + ', 0.14)';
+    ctx.beginPath(); ctx.arc(x, d.y, d.r * 3, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(' + color + ', 0.85)';
+    ctx.beginPath(); ctx.arc(x, d.y, d.r, 0, 6.2832); ctx.fill();
+  }
+
+  var last = 0;
+  function frame(now) {
+    var t = now / 1000;
+    var dt = Math.min(t - last, 0.05);
+    last = t;
+    ctx.clearRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, Math.max(W, H) * 0.7);
+    glow.addColorStop(0, 'rgba(96, 52, 176, 0.35)');
+    glow.addColorStop(1, 'rgba(18, 10, 36, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+    waves.forEach(function (w, i) { drawWave(w, i, t); });
+    drops.forEach(function (d) {
+      d.y -= d.v * dt;
+      if (d.y &lt; -10) { d.y = H + 10; d.x = Math.random() * W; }
+      drawDrop(d, t);
+    });
+    if (!reduce) { requestAnimationFrame(frame); }
+  }
+
+  /* Если в системе включено «уменьшить движение», рисуем один неподвижный кадр */
+  var reduce = false;
+  resize();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+})();
+&lt;/script&gt;
+</pre>
+  </div>
+
+</div>
+
+<script>
+/* Переключение между главной и страницей кода по адресу (#code) */
+var viewMain = document.getElementById('view-main');
+var viewCode = document.getElementById('view-code');
+function route() {
+  var isCode = location.hash === '#code';
+  viewMain.hidden = isCode;
+  viewCode.hidden = !isCode;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+
+/* Вопросы: клик открывает или закрывает ответ, остальные закрываются */
+var items = document.querySelectorAll('.faq-item');
+items.forEach(function (item) {
+  var btn = item.querySelector('.faq-q');
+  btn.addEventListener('click', function () {
+    var willOpen = !item.classList.contains('open');
+    items.forEach(function (other) {
+      other.classList.remove('open');
+      other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      item.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+
+/* Кнопка «Задать вопрос» раскрывает форму */
+var ask = document.getElementById('ask');
+var askToggle = document.getElementById('ask-toggle');
+askToggle.addEventListener('click', function () {
+  var open = ask.classList.toggle('open');
+  askToggle.setAttribute('aria-expanded', String(open));
+  if (open) {
+    setTimeout(function () { document.getElementById('q').focus(); }, 300);
+  }
+});
+
+/* Форма: собираем текст письма. Автоматической отправки нет, её нельзя сделать без сервера. */
+var form = document.getElementById('ask-form');
+var result = document.getElementById('ask-result');
+var msg = document.getElementById('msg');
+var errorEl = document.getElementById('ask-error');
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var question = document.getElementById('q').value.trim();
+  var contact = document.getElementById('contact').value.trim();
+  if (!question) { errorEl.hidden = false; return; }
+  errorEl.hidden = true;
+  var text = 'Вопрос для NEXORA STUDIO CANNON:\n\n' + question + (contact ? '\n\nСвязь со мной: ' + contact : '');
+  msg.value = text;
+  document.getElementById('mail-link').href =
+    'mailto:dustexdust@gmail.com?subject=' + encodeURIComponent('Вопрос для NEXORA STUDIO CANNON') +
+    '&body=' + encodeURIComponent(text);
+  form.hidden = true;
+  result.hidden = false;
+});
+
+/* Копирование с запасным вариантом: выделить текст, если браузер не разрешает буфер */
+function copyText(text, fallbackEl, statusEl) {
+  function fallback() {
+    fallbackEl.focus();
+    if (fallbackEl.select) { fallbackEl.select(); }
+    else {
+      var r = document.createRange(); r.selectNodeContents(fallbackEl);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    statusEl.textContent = 'Текст выделен. Нажмите «Копировать» в меню телефона или Ctrl+C.';
+  }
+  try {
+    navigator.clipboard.writeText(text).then(function () {
+      statusEl.textContent = 'Скопировано.';
+    }, fallback);
+  } catch (err) { fallback(); }
+}
+document.getElementById('copy-msg').addEventListener('click', function () {
+  copyText(msg.value, msg, document.getElementById('copy-status'));
+});
+var srcEl = document.getElementById('src');
+document.getElementById('copy-src').addEventListener('click', function () {
+  copyText(srcEl.textContent, srcEl, document.getElementById('copy-src-status'));
+});
+
+/* Если файл открыт с компьютера из папки, карточки работ ведут на соседние файлы */
+if (location.protocol === 'file:') {
+  document.querySelectorAll('a[data-local]').forEach(function (a) { a.href = a.getAttribute('data-local'); });
+}
+
+/* Фон: волны и светящиеся капли. Рисуем на холсте (canvas) 60 раз в секунду. */
+(function () {
+  var canvas = document.getElementById('bg');
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0, drops = [];
+
+  /* Каждая волна: на какой высоте идёт (base), насколько высокая (amp), как быстро плывёт (speed), цвет */
+  var waves = [
+    { base: 0.42, amp: 60, len: 1.1, speed: 0.30, top: 'rgba(140, 84, 235, 0.55)', bottom: 'rgba(40, 18, 84, 0.05)' },
+    { base: 0.56, amp: 52, len: 1.5, speed: -0.38, top: 'rgba(104, 60, 205, 0.65)', bottom: 'rgba(30, 14, 66, 0.05)' },
+    { base: 0.70, amp: 42, len: 2.0, speed: 0.46, top: 'rgba(168, 110, 255, 0.45)', bottom: 'rgba(40, 18, 84, 0.10)' },
+    { base: 0.84, amp: 32, len: 2.6, speed: -0.55, top: 'rgba(66, 34, 140, 0.90)', bottom: 'rgba(20, 8, 46, 0.95)' }
+  ];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var count = Math.max(14, Math.round(W / 30));
+    drops = [];
+    for (var i = 0; i < count; i++) {
+      drops.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 1.5 + Math.random() * 3.2,
+        v: 6 + Math.random() * 14,
+        phase: Math.random() * 6.28,
+        cyan: Math.random() < 0.4
+      });
+    }
+  }
+
+  function drawWave(w, i, t) {
+    var y0 = H * w.base;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (var x = 0; x <= W; x += 6) {
+      var k = (x / W) * Math.PI * 2 * w.len;
+      var y = y0 + Math.sin(k + t * w.speed) * w.amp + Math.sin(k * 2.3 - t * w.speed * 1.4 + i) * (w.amp * 0.4);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, y0 - w.amp, 0, H);
+    g.addColorStop(0, w.top);
+    g.addColorStop(1, w.bottom);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  function drawDrop(d, t) {
+    var x = d.x + Math.sin(t * 0.6 + d.phase) * 10;
+    var color = d.cyan ? '91, 214, 255' : '181, 140, 255';
+    ctx.fillStyle = 'rgba(' + color + ', 0.14)';
+    ctx.beginPath(); ctx.arc(x, d.y, d.r * 3, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(' + color + ', 0.85)';
+    ctx.beginPath(); ctx.arc(x, d.y, d.r, 0, 6.2832); ctx.fill();
+  }
+
+  var last = 0;
+  function frame(now) {
+    var t = now / 1000;
+    var dt = Math.min(t - last, 0.05);
+    last = t;
+    ctx.clearRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, Math.max(W, H) * 0.7);
+    glow.addColorStop(0, 'rgba(96, 52, 176, 0.35)');
+    glow.addColorStop(1, 'rgba(18, 10, 36, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+    waves.forEach(function (w, i) { drawWave(w, i, t); });
+    drops.forEach(function (d) {
+      d.y -= d.v * dt;
+      if (d.y < -10) { d.y = H + 10; d.x = Math.random() * W; }
+      drawDrop(d, t);
+    });
+    if (!reduce) { requestAnimationFrame(frame); }
+  }
+
+  /* Если в системе включено «уменьшить движение», рисуем один неподвижный кадр */
+  var reduce = false;
+  resize();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
